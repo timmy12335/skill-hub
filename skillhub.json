@@ -8,6 +8,8 @@
     {
       "id": "superpowers@superpowers-marketplace",
       "required": true,
+      "version": "7.0.0",
+      "upstream": "marketplace:obra/superpowers-marketplace#superpowers",
       "homepage": "https://github.com/obra/superpowers",
       "marketplace": {
         "name": "superpowers-marketplace",
@@ -41,7 +43,17 @@
     "library-docs": [
       "find-docs",
       "context7-mcp",
-      "context7-cli"
+      "context7-cli",
+      "documentation-lookup"
+    ],
+    "browser-automation": [
+      "playwright",
+      "playwright-skill"
+    ],
+    "ui-design": [
+      "impeccable",
+      "ui-ux-pro-max",
+      "frontend-design"
     ]
   },
   "security": {

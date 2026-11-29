@@ -1,0 +1,57 @@
+name: upstream-versions
+# 每週查一次外部 plugin／工具的上游版本（skillctl versions --check）。
+# 有新版就：改固定版本 → 寫 plugins/CHANGELOG.md → 掃描新版本 → 開 PR 給人審（不會自動合併）。
+# 第一次使用：repo Settings → Actions → General → 勾選「Allow GitHub Actions to create and approve pull requests」。
+on:
+  schedule:
+    - cron: "23 1 * * 1"   # 每週一 01:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Check upstream versions
+        run: python3 tools/skillctl.py versions --check | tee versions.txt
+      - name: Bump pinned versions
+        id: bump
+        run: |
+          python3 tools/skillctl.py versions --bump-all --note "上游新版（每週自動檢查）" --keys-out keys.txt
+          echo "keys=$(tr '\n' ' ' < keys.txt)" >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@v6
+        if: steps.bump.outputs.keys != ''
+      - name: Scan the new versions
+        if: steps.bump.outputs.keys != ''
+        run: |
+          scanner=$(python3 -c "import json;print(json.load(open('skillhub.json')).get('security',{}).get('scanner','skillspector'))")
+          if [ "$scanner" = cisco ]; then uv tool install cisco-ai-skill-scanner
+          else uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git; fi
+          python3 tools/skillctl.py scan ${{ steps.bump.outputs.keys }} | tee scan.txt || true
+      - name: Open PR
+        if: steps.bump.outputs.keys != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="versions/$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add plugins skillhub.json teams security/scan-results.json
+          git commit -q -m "Bump external plugin/tool versions"
+          git push -f -u origin "$branch"
+          {
+            echo "每週自動檢查發現上游有新版，已更新固定版本並寫進 \`plugins/CHANGELOG.md\`。"
+            echo
+            echo "**請先看安全掃描結果再合併**（被擋的項目要確認後用 \`skillctl scan --accept\` 接受，或把版本改回去）。"
+            echo "這個 PR 由 GITHUB_TOKEN 建立，不會觸發 skills-ci；需要的話手動 re-run 或推一個 commit。"
+            echo; echo '### 版本'; echo '```'; cat versions.txt; echo '```'
+            echo; echo '### 安全掃描'; echo '```'; cat scan.txt 2>/dev/null || echo "（未執行）"; echo '```'
+          } > body.md
+          gh pr view "$branch" >/dev/null 2>&1 || gh pr create --title "Bump external plugin/tool versions ($(date -u +%Y-%m-%d))" --body-file body.md --base "${{ github.event.repository.default_branch }}"

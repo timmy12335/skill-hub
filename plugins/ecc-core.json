@@ -1,0 +1,37 @@
+{
+  "description": "Everything Claude Code（ECC）精選的通用 skill：程式規範、安全審查、git 流程、API 設計、E2E、ADR、接手陌生專案、context 管理等。",
+  "tier": "core",
+  "tools": [
+    {
+      "id": "ecc-core",
+      "package": "ecc",
+      "version": "2.2.3",
+      "upstream": "npm:ecc-universal",
+      "license": "MIT",
+      "homepage": "https://github.com/affaan-m/ECC",
+      "scan": "https://github.com/affaan-m/ECC/tree/v{version}/skills",
+      "check": null,
+      "install": {
+        "claude": "npx -y -p ecc-universal@{version} ecc-install --target claude-project --skills coding-standards,security-review,git-workflow,search-first,api-design,e2e-testing,deep-research,architecture-decision-records,codebase-onboarding,context-budget,strategic-compact,skill-stocktake,agent-sort",
+        "codex": "npx -y -p ecc-universal@{version} ecc-install --target codex --skills coding-standards,security-review,git-workflow,search-first,api-design,e2e-testing,deep-research,architecture-decision-records,codebase-onboarding,context-budget,strategic-compact,skill-stocktake,agent-sort",
+        "cursor": "npx -y -p ecc-universal@{version} ecc-install --target cursor --skills coding-standards,security-review,git-workflow,search-first,api-design,e2e-testing,deep-research,architecture-decision-records,codebase-onboarding,context-budget,strategic-compact,skill-stocktake,agent-sort"
+      },
+      "skills": [
+        "coding-standards",
+        "security-review",
+        "git-workflow",
+        "search-first",
+        "api-design",
+        "e2e-testing",
+        "deep-research",
+        "architecture-decision-records",
+        "codebase-onboarding",
+        "context-budget",
+        "strategic-compact",
+        "skill-stocktake",
+        "agent-sort"
+      ],
+      "warning": "只裝列出的 skill，不裝 ECC 的 hooks、agents、commands。本機若還有 2026-04 用 full profile 裝的 ECC 1.10.0（~/.claude/skills 185 個），請先移除，否則同名 skill 會有兩份。和 superpowers 重疊的流程類（tdd-workflow、verification-loop、plan、blueprint、prp-*、multi-*、orchestrate）刻意不收。"
+    }
+  ]
+}

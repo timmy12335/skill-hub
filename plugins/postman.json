@@ -1,0 +1,16 @@
+{
+  "description": "Postman：建立 collection、在 API 實作前先 mock、CI 跑 collection 與規範檢查、監控端點、發佈 API 文件。",
+  "tier": "domain",
+  "agent_plugins": [
+    {
+      "id": "postman@claude-plugins-official",
+      "version": "2.0.1",
+      "upstream": "github:postmanlabs/postman-plugin",
+      "license": "見 homepage",
+      "homepage": "https://github.com/postmanlabs/postman-plugin",
+      "install": {
+        "cursor": "Cursor 設定 → Plugins 搜尋 postman"
+      }
+    }
+  ]
+}

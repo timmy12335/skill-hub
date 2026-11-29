@@ -367,6 +367,32 @@ cd ~/projects/my-app &amp;&amp; skillctl sync      <span class="c"># 只會更�
   <div class="note"><b>Context7：</b>它是雲端服務，查詢的函式庫名稱和問題會送到 context7.com，第一次安裝要登入（免費帳號即可）。所以它屬於 core 但不放進 <code>starter</code>，要用的專案自己 <code>skillctl install plugin:library-docs</code>。CLI 模式和 MCP 模式只開一個，<code>doctor</code> 會檢查。</div>
   <div class="note"><b>GitNexus：</b>不能用在商業專案。一律用 <code>gitnexus analyze --index-only</code>，否則它會改寫 CLAUDE.md、AGENTS.md，註冊 hook 並安裝 skill，跟 skill-hub 搶著管專案設定。</div>
   <p>graphify、GitNexus、understand-anything 都是程式碼圖譜工具，同時開會互搶，<code>sync</code> 和 <code>doctor</code> 會在同一類工具超過一個時提醒。這些工具安裝的 skill 會列入保留名，也不會被當成你自建的 skill 送去收編。</p>
+
+  <h3 id="inventory">盤點清單導入的組合包</h3>
+  <p>2026-11-24 盤點三個 agent 實際在用的 plugin 與 skill 後，收成下面這些組合包。版本是盤點當時本機裝的版本，之後的變更都記在 <code>plugins/CHANGELOG.md</code>。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>組合包</th><th>內容</th><th>固定版本</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill p-domain">impeccable</span></td><td>前端設計品質（<code>/impeccable polish</code>、<code>audit</code>、<code>critique</code>…）。和 ui-ux-pro-max 重疊，選一個</td><td>4.1.1</td></tr>
+      <tr><td><span class="pill p-domain">ui-ux-pro-max</span></td><td>風格、配色、字型搭配、圖表的設計資料庫</td><td>2.13.0</td></tr>
+      <tr><td><span class="pill p-domain">understand-anything</span></td><td><code>/understand</code> 系列，程式庫知識圖譜與導覽。和 graphify 同類，只開一個</td><td>2.9.4</td></tr>
+      <tr><td><span class="pill p-domain">cloudflare</span></td><td>Workers、Durable Objects、Wrangler 指引與 Cloudflare MCP</td><td>1.0.0</td></tr>
+      <tr><td><span class="pill p-domain">postman</span></td><td>collection、mock、CI 檢查、API 文件</td><td>2.0.1</td></tr>
+      <tr><td><span class="pill p-core">playwright</span></td><td>官方 Playwright MCP，統一只用這一種</td><td>無版本號</td></tr>
+      <tr><td><span class="pill p-domain">documents</span></td><td>Anthropic 的 xlsx、docx、pptx、pdf</td><td>1.0.0</td></tr>
+      <tr><td><span class="pill p-core">ecc-core</span></td><td>ECC 精選的通用 skill（程式規範、安全審查、git 流程、API 設計、ADR、接手專案、context 管理…）</td><td>2.2.3</td></tr>
+      <tr><td><span class="pill p-domain">ecc-frontend / infra / python / content</span></td><td>ECC 的前端、資料庫與部署、Python、內容社群 skill</td><td>2.2.3</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><b>ECC 不再全裝：</b>組合包只用 ECC 的選擇性安裝裝列出的 skill，不裝它的 hooks、agents、commands。和 superpowers 重疊的流程類（TDD、規劃、驗證、平行 agent）刻意不收。導入前先移除本機用 full profile 裝的舊版 ECC，避免同名 skill 有兩份。</div>
+
+  <h3 id="versions">外部 plugin／工具的版本</h3>
+  <p>hub 自己的 skill 用 SKILL.md 的版本號管理。外部 plugin 和工具則在宣告它的 JSON 記兩個欄位：<code>version</code> 是審核過、目前採用的版本，<code>upstream</code> 是去哪裡查新版（GitHub 的 plugin.json、marketplace、npm 或 PyPI）。工具的安裝指令寫 <code>{version}</code> 就會裝這個固定版本。</p>
+  <div class="pre"><pre>skillctl versions                    <span class="c"># 固定版本與本機實際版本</span>
+skillctl versions --check            <span class="c"># 加查上游最新版</span>
+skillctl versions --bump impeccable  <span class="c"># 改成新版並寫進 plugins/CHANGELOG.md</span>
+skillctl versions --bump-all</pre></div>
+  <p>改版後舊的安全掃描結果會失效，<code>doctor</code> 會要求重掃；本機版本和固定版本不同（例如殘留的舊版快取）時也會提醒。CI 每週一自動查上游，有新版就開 PR 並附上掃描結果，由你審核後合併。</p>
 </section>
 
 <section id="teams">
@@ -655,6 +681,7 @@ skillctl papercut commit-message --to-eval   <span class="c"># 全部轉成 real
       <tr><td><code>sync [--dry-run]</code></td><td>依五層設定安裝、更新、移除 skill，並啟用必裝 plugin</td></tr>
       <tr><td><code>adopt [name…] [--no-pr] [--again]</code></td><td>把專案內自建的 skill 送進 hub domain 層並開 PR</td></tr>
       <tr><td><code>tools [--run]</code></td><td>外部工具的狀態與各 agent 的安裝指令</td></tr>
+      <tr><td><code>versions [--check] [--bump ID [--to X] | --bump-all]</code></td><td>外部 plugin／工具的固定版本、上游新版、本機版本；更新並寫 CHANGELOG</td></tr>
       <tr><td><code>doctor</code></td><td>檢查專案的 skill、hook、必裝 plugin、外部工具掃描結果</td></tr>
       <tr><td><code>scan [目標…] [--llm] [--scanner] [--accept KEY --reason]</code></td><td>安全掃描 skill、路徑、<code>tool:</code>、<code>bundle:</code>；接受誤判</td></tr>
       <tr><td><code>install &lt;name|plugin:x&gt;</code></td><td>寫進 <code>.skillhub.json</code> 並同步</td></tr>

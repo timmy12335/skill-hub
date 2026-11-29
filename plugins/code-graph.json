@@ -6,10 +6,12 @@
       "id": "graphify",
       "group": "code-graph",
       "license": "Apache-2.0",
+      "version": "0.9.123",
+      "upstream": "pypi:graphifyy",
       "homepage": "https://github.com/Graphify-Labs/graphify",
       "check": "graphify",
       "install": {
-        "cli": "uv tool install graphifyy（或 pipx install graphifyy）",
+        "cli": "uv tool install graphifyy=={version}（或 pipx install graphifyy=={version}）",
         "claude": "graphify install --project",
         "codex": "graphify install --project --platform codex",
         "cursor": "graphify cursor install"

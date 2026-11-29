@@ -22,6 +22,7 @@
   skillctl adopt [name ...]                   把專案內自建的 skill 送進 hub domain 層並開 PR
   skillctl scan [目標 ...] [--llm]             安全掃描（SkillSpector 或 Cisco；skill、路徑、tool:/plugin:/bundle:）
   skillctl tools [--run]                      外部工具（graphify、archify…）的狀態與安裝指令
+  skillctl versions [--check] [--bump ID [--to X] | --bump-all]   外部 plugin／工具的固定版本、上游新版、本機實際版本
   skillctl doctor [--project DIR]              檢查專案狀態（skill、hook、必裝 plugin）
   skillctl promote <name> [--to core|always-on] [--dry-run]   檢查條件並升級
   skillctl demote <name> [--to ...] [--status deprecated|retired]
@@ -41,6 +42,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from pathlib import Path
 
 TIERS = ("always-on", "core", "domain")
@@ -489,7 +491,7 @@ def tool_commands(tl: dict, agents) -> list:
     if ins.get("project"):
         cmds.append(("project", ins["project"]))
     cmds += [(a, ins[a]) for a in agents if a in ins]
-    return cmds
+    return [(k, with_version(c, tl)) for k, c in cmds]
 
 
 def cmd_tools(a):
@@ -1582,7 +1584,7 @@ def scan_target(spec: str) -> list:
         if not b:
             die(f"找不到組合包：{spec[7:]}")
         out = [(f"skill:{n}", str(all_skills()[n]["path"]), False) for n in b.get("skills", []) if n in all_skills()]
-        out += [(f"tool:{tl['id']}", tl.get("scan", tl["homepage"]), True) for tl in b.get("tools", []) if tl.get("homepage")]
+        out += [(f"tool:{tl['id']}", with_version(tl.get("scan", tl["homepage"]), tl), True) for tl in b.get("tools", []) if tl.get("homepage")]
         for ap in b.get("agent_plugins", []):
             if isinstance(ap, dict) and ap.get("homepage"):
                 out.append((f"plugin:{ap['id']}", ap["homepage"], True))
@@ -1591,7 +1593,7 @@ def scan_target(spec: str) -> list:
         for b in all_bundles().values():
             for tl in b.get("tools", []):
                 if tl["id"] == spec[5:]:
-                    return [(spec, tl.get("scan", tl["homepage"]), True)]  # scan：只掃實際會裝的部分
+                    return [(spec, with_version(tl.get("scan", tl["homepage"]), tl), True)]  # scan：只掃實際會裝的部分
         die(f"找不到工具：{spec[5:]}")
     if spec.startswith("plugin:"):
         pid = spec[7:]
@@ -1619,7 +1621,7 @@ def save_scan(key: str, target: str, res: dict):
     scanner = sec_cfg()["scanner"]
     same = prev.get("score") == res.get("score") and prev.get("scanner", "skillspector") == scanner
     data[key] = {**{k: res.get(k) for k in ("score", "severity", "recommendation", "blocked", "complete", "version", "error")},
-                 "scanner": scanner,
+                 "scanner": scanner, "pinned": pinned_version(key),
                  "target": _rel(target), "issues": res.get("issues", [])[:20],
                  "scanned_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                  "accepted": prev.get("accepted") if same else None}
@@ -1686,6 +1688,252 @@ def scan_gate(key: str, target: str, recursive: bool = False, quiet: bool = Fals
     return not res.get("blocked") or bool(acc)
 
 
+# ---------------------------------------------------------------- versions：外部 plugin／工具的版本固定與上游追蹤
+# hub 自己的 skill 用 SKILL.md 的 metadata.version＋CHANGELOG.md 管版本（CI 會檢查有改就要加版號）。
+# 外部的 agent plugin 與工具不在 hub 裡，改在宣告它們的 JSON 記：
+#   "version":  審核過、目前採用的版本（安裝指令裡的 {version} 會換成它）
+#   "upstream": 去哪裡查上游最新版：github:<owner>/<repo>[/<plugin.json 路徑>]、
+#               marketplace:<owner>/<repo>#<plugin>、npm:<套件>、pypi:<套件>
+# 版本變更一律寫進 plugins/CHANGELOG.md，並讓舊版本的安全掃描結果失效。
+EXT_CHANGELOG = HUB_ROOT / "plugins" / "CHANGELOG.md"
+PLUGIN_CACHES = {"claude": "~/.claude/plugins/cache", "codex": "~/.codex/plugins/cache", "cursor": "~/.cursor/plugins/cache"}
+VER_RE = re.compile(r"\d+\.\d+(?:\.\d+)?(?:[-+.][0-9A-Za-z.]+)?")
+
+
+def with_version(cmd: str, ent: dict) -> str:
+    return cmd.replace("{version}", ent.get("version") or "latest") if isinstance(cmd, str) else cmd
+
+
+def external_entries() -> list:
+    """hub、組合包、團隊設定裡宣告的外部 agent plugin 與工具。同一個 id 出現在多個檔案時各列一筆（bump 會一起改）。"""
+    out = []
+    files = [HUB_ROOT / "skillhub.json"] + sorted((HUB_ROOT / "plugins").glob("*.json")) + sorted((HUB_ROOT / "teams").glob("*.json"))
+    for f in files:
+        d = read_json(f)
+        where = "hub" if f.name == "skillhub.json" else (f"team:{f.stem}" if f.parent.name == "teams" else f.stem)
+        aps = d.get("agent_plugins", []) + (d.get("required", {}).get("agent_plugins", []) if f.parent.name == "teams" else [])
+        for ap in aps:
+            if isinstance(ap, dict) and ap.get("id"):
+                out.append({"key": f"plugin:{ap['id']}", "id": ap["id"], "kind": "plugin", "file": f, "where": where, "ent": ap})
+        for tl in d.get("tools", []):
+            out.append({"key": f"tool:{tl['id']}", "id": tl["id"], "kind": "tool", "file": f, "where": where, "ent": tl})
+    return out
+
+
+def pinned_version(key: str):
+    return next((e["ent"].get("version") for e in external_entries() if e["key"] == key), None)
+
+
+def _http_json(url: str) -> dict:
+    req = urllib.request.Request(url, headers={"User-Agent": "skillctl", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def upstream_version(spec: str):
+    """查上游目前的版本。查不到回傳 None；格式錯誤丟 ValueError。"""
+    kind, _, rest = spec.partition(":")
+    if kind == "npm":
+        return _http_json(f"https://registry.npmjs.org/{rest}/latest").get("version")
+    if kind == "pypi":
+        return _http_json(f"https://pypi.org/pypi/{rest}/json")["info"]["version"]
+    if kind == "github":
+        parts = rest.split("/")
+        path = "/".join(parts[2:]) or ".claude-plugin/plugin.json"
+        return _http_json(f"https://raw.githubusercontent.com/{parts[0]}/{parts[1]}/HEAD/{path}").get("version")
+    if kind == "marketplace":
+        repo, _, name = rest.partition("#")
+        d = _http_json(f"https://raw.githubusercontent.com/{repo}/HEAD/.claude-plugin/marketplace.json")
+        for pl in d.get("plugins", []):
+            if pl.get("name") == name:
+                src = pl.get("source") if isinstance(pl.get("source"), dict) else {}
+                return pl.get("version") or (src.get("sha") or "")[:7] or (d.get("metadata") or {}).get("version")
+        return None
+    raise ValueError(f"不認得的 upstream 格式：{spec}（github: / marketplace: / npm: / pypi:）")
+
+
+def ver_key(v: str):
+    nums = re.findall(r"\d+", v or "")
+    return tuple(int(x) for x in nums[:4]) if nums and re.match(r"^v?\d", v) else None
+
+
+def is_newer(new, old) -> bool:
+    if not new or not old or new == old:
+        return False
+    a, b = ver_key(new), ver_key(old)
+    return a > b if a is not None and b is not None else True  # 不是數字版本（例如 commit sha）：不同就算有更新
+
+
+def _dir_version(d: Path) -> str:
+    for mf in (".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", ".codex-plugin/plugin.json", "plugin.json", "package.json"):
+        v = read_json(d / mf).get("version") if (d / mf).is_file() else None
+        if v:
+            return v
+    return d.name
+
+
+def local_versions(e: dict) -> dict:
+    """本機實際裝的版本：{agent: [版本…]}。讀 Claude Code 的 installed_plugins.json、各 agent 的 plugin 快取、工具 CLI 的 --version。"""
+    out = {}
+    if e["kind"] == "plugin":
+        name = e["id"].split("@")[0]
+        ip = read_json(Path(os.path.expanduser("~/.claude/plugins/installed_plugins.json")))
+        for k, v in (ip.get("plugins") or {}).items():
+            if k.split("@")[0] == name:
+                for inst in (v if isinstance(v, list) else [v]):
+                    if isinstance(inst, dict) and inst.get("version"):
+                        out.setdefault("claude", set()).add(inst["version"])
+        for agent, root in PLUGIN_CACHES.items():
+            for d in Path(os.path.expanduser(root)).glob(f"*/{name}/*"):
+                if d.is_dir():
+                    out.setdefault(agent, set()).add(_dir_version(d))
+    else:
+        exe = e["ent"].get("check")
+        if exe and shutil.which(exe):
+            try:
+                r = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=10)
+                m = VER_RE.search(r.stdout + r.stderr)
+                if m:
+                    out["cli"] = {m.group(0)}
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+    return {k: sorted(v, key=lambda x: ver_key(x) or ()) for k, v in out.items()}
+
+
+def ext_changelog(lines: list):
+    """在 plugins/CHANGELOG.md 最上面（今天的段落）加紀錄。"""
+    today = f"## {dt.date.today().isoformat()}"
+    title = "# 外部 plugin／工具版本紀錄"
+    text = EXT_CHANGELOG.read_text(encoding="utf-8") if EXT_CHANGELOG.exists() else title + "\n"
+    head, _, body = text.partition("\n")
+    body = body.lstrip("\n")
+    add = "".join(f"- {x}\n" for x in lines)
+    if body.startswith(today + "\n"):
+        body = today + "\n" + add + body[len(today) + 1:]
+    else:
+        body = f"{today}\n{add}\n{body}"
+    EXT_CHANGELOG.write_text(f"{head}\n\n{body.rstrip()}\n", encoding="utf-8")
+
+
+def set_entry_version(f: Path, key: str, new: str) -> bool:
+    d = read_json(f)
+    hit = False
+    lists = [d.get("agent_plugins", []), d.get("tools", []), d.get("required", {}).get("agent_plugins", [])]
+    for lst in lists:
+        for ent in lst:
+            if isinstance(ent, dict) and f"{'tool' if lst is d.get('tools') else 'plugin'}:{ent.get('id')}" == key:
+                ent["version"] = new
+                hit = True
+    if hit:
+        write_json(f, d)
+    return hit
+
+
+def bump_external(targets: list, to: str | None, note: str, latest: dict) -> list:
+    """把 targets（external_entries 的子集）改成新版本。回傳 [(key, 舊, 新)]。"""
+    done, seen = [], set()
+    for e in targets:
+        if e["key"] in seen:
+            continue
+        seen.add(e["key"])
+        old = e["ent"].get("version")
+        new = to or latest.get(e["ent"].get("upstream"))
+        if not new:
+            print(f"! {e['id']}：查不到上游版本，請用 --to 指定")
+            continue
+        if new == old:
+            print(f"= {e['id']} 已是 {new}")
+            continue
+        for x in external_entries():
+            if x["key"] == e["key"]:
+                set_entry_version(x["file"], e["key"], new)
+        done.append((e["key"], old, new))
+        print(f"↑ {e['id']} {old or '未固定'} → {new}")
+    if done:
+        ext_changelog([f"`{k}` {o or '未固定'} → {n}" + (f"：{note}" if note else "") for k, o, n in done])
+        data = read_json(SCAN_RESULTS)
+        for k, o, n in done:  # 舊版本的掃描與「接受風險」不再適用
+            if k in data:
+                data[k]["accepted"] = None
+                data[k]["rescan"] = f"{o or '未固定'} → {n}"
+        if any(k in data for k, _, _ in done):
+            write_json(SCAN_RESULTS, data)
+    return done
+
+
+def cmd_versions(a):
+    entries = external_entries()
+    if a.ids:
+        entries = [e for e in entries if e["id"] in a.ids or e["id"].split("@")[0] in a.ids or e["where"] in a.ids]
+        if not entries:
+            die(f"找不到：{', '.join(a.ids)}（可用 id、plugin 名稱或組合包名稱）")
+    uniq = list({e["key"]: e for e in entries}.values())
+    need_up = a.check or a.bump_all or (a.bump and not a.to)
+    latest, errs = {}, {}
+    if need_up:
+        for up in sorted({e["ent"].get("upstream") for e in uniq if e["ent"].get("upstream")}):
+            try:
+                latest[up] = upstream_version(up)
+            except Exception as ex:  # 網路錯誤、格式錯誤都只影響這一筆
+                errs[up] = str(ex)[:120]
+    if a.bump or a.bump_all:
+        if a.bump:
+            pick = [e for e in uniq if a.bump in (e["id"], e["id"].split("@")[0], e["key"], e["ent"].get("package"))]
+            if not pick:
+                die(f"找不到要更新的項目：{a.bump}")
+        else:
+            pick = [e for e in uniq if is_newer(latest.get(e["ent"].get("upstream")), e["ent"].get("version"))]
+            if not pick:
+                print("全部都是上游最新版")
+        done = bump_external(pick, a.to, a.note or "", latest)
+        if a.keys_out:
+            Path(a.keys_out).write_text("".join(f"{k}\n" for k, _, _ in done), encoding="utf-8")
+        if done:
+            print(f"\n已寫入 {EXT_CHANGELOG.relative_to(HUB_ROOT)}。下一步：重新掃描新版本再送 PR")
+            print("  skillctl scan " + " ".join(k for k, _, _ in done))
+        return
+    rows = []
+    for e in uniq:
+        ent = e["ent"]
+        pin, up = ent.get("version"), ent.get("upstream")
+        loc = local_versions(e)
+        lv = sorted({v for vs in loc.values() for v in vs}, key=lambda x: ver_key(x) or ())
+        if not up:
+            state = "不追蹤上游"
+        elif up in errs:
+            state = "查詢失敗"
+        elif not need_up:
+            state = ""
+        elif is_newer(latest.get(up), pin):
+            state = "有新版"
+        else:
+            state = "最新"
+        if not pin:
+            state = ("未固定版本，" + state) if state else "未固定版本"
+        drift = [v for v in lv if pin and v != pin]
+        rows.append({"key": e["key"], "where": e["where"], "version": pin, "upstream": up, "latest": latest.get(up),
+                     "local": loc, "state": state, "drift": drift, "error": errs.get(up)})
+    if a.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+        return
+    w = max([len(r["key"]) for r in rows] + [10])
+    print(f"{'項目':<{w - 2}}  {'組合包':<20}{'固定':<12}" + (f"{'上游':<12}" if need_up else "") + "本機")
+    for r in rows:
+        loc = "；".join(f"{k} {', '.join(v)}" for k, v in r["local"].items()) or "—"
+        line = f"{r['key']:<{w}}  {r['where']:<20}{(r['version'] or '—'):<12}"
+        if need_up:
+            line += f"{(r['latest'] or ('?' if r['upstream'] else '—')):<12}"
+        print(line + loc + (f"  ← {r['state']}" if r["state"] else ""))
+        if r["drift"]:
+            print(f"    ! 本機有和固定版本不同的版本：{', '.join(r['drift'])}（舊版殘留或尚未更新）")
+        if r["error"]:
+            print(f"    ! {r['upstream']}：{r['error']}")
+    if need_up and any(r["state"].endswith("有新版") for r in rows):
+        print("\n更新：skillctl versions --bump <id>（或 --bump-all），會改版本、寫 plugins/CHANGELOG.md，並要求重新安全掃描")
+    elif not need_up:
+        print("\n查上游新版：skillctl versions --check")
+
+
 # ---------------------------------------------------------------- doctor
 def cmd_doctor(a):
     project = Path(a.project).resolve()
@@ -1743,7 +1991,7 @@ def cmd_doctor(a):
             checks.append((on, f"Claude Code plugin {ap['id']} 已在 settings.json 啟用" + ("（必裝）" if ap.get("required") else "")))
         if others and (ap.get("required") or ap.get("bundle")):
             home = ap.get("homepage") or (f"https://github.com/{ap['marketplace']['repo']}" if ap.get("marketplace") else "")
-            how = "；".join(f"{x}：{ap['install'][x]}" for x in others if x in (ap.get("install") or {}))
+            how = "；".join(f"{x}：{with_version(ap['install'][x], ap)}" for x in others if x in (ap.get("install") or {}))
             print(f"提醒：{ap['id'].split('@')[0]} 在 {', '.join(others)} 需要手動安裝一次（每台電腦一次）"
                   + (f"，{how}" if how else "") + f"，見 {home}")
     aps_all = wanted_agent_plugins(cfg)
@@ -1768,10 +2016,23 @@ def cmd_doctor(a):
         r = scans.get(k)
         if not r:
             checks.append((False, f"{k} 已做安全掃描（尚未掃描：skillctl scan {k}）"))
+        elif r.get("rescan"):
+            checks.append((False, f"{k} 版本已更新（{r['rescan']}），需要重新掃描：skillctl scan {k}"))
         else:
             ok = not r.get("blocked") or bool(r.get("accepted"))
             note = "，已接受風險：" + r["accepted"]["reason"] if r.get("blocked") and r.get("accepted") else ""
             checks.append((ok, f"{k} 安全掃描 {r.get('score')}/100 {r.get('recommendation')}{note}"))
+    wanted_keys = set(ext_keys)
+    for e in {x["key"]: x for x in external_entries()}.values():
+        pin = e["ent"].get("version")
+        if e["key"] not in wanted_keys or not pin:
+            continue
+        loc = local_versions(e)
+        other = sorted({v for vs in loc.values() for v in vs if v != pin})
+        if other:
+            have = "；".join(f"{ag} {', '.join(vs)}" for ag, vs in loc.items())
+            checks.append((False, f"{e['id']} 本機版本與 hub 固定的 {pin} 一致（目前 {have}；更新或清掉舊版快取，"
+                                  f"或在 hub 執行 skillctl versions --bump {e['id']} --to <版本>）"))
     if active_tools(cfg) and any(not ok for ok, m in checks if "外部工具" in m or "的 skill 已裝" in m):
         print("提示：skillctl tools 會列出缺少的安裝指令")
     for ok, msg in checks:
@@ -2039,6 +2300,17 @@ def main(argv=None):
     x.add_argument("--project", default=".")
     x.add_argument("--run", action="store_true", help="直接執行缺少的安裝指令")
     x.set_defaults(fn=cmd_tools)
+
+    x = sub.add_parser("versions", help="外部 plugin／工具的固定版本、上游新版與本機實際版本")
+    x.add_argument("ids", nargs="*", help="只看這些（id、plugin 名稱或組合包名稱）")
+    x.add_argument("--check", action="store_true", help="查上游最新版本（需要網路）")
+    x.add_argument("--bump", metavar="ID", help="把某個 plugin／工具改成新版本（預設上游最新）")
+    x.add_argument("--to", help="--bump 時指定版本")
+    x.add_argument("--bump-all", action="store_true", help="所有有新版的都更新")
+    x.add_argument("--note", help="寫進 plugins/CHANGELOG.md 的說明")
+    x.add_argument("--keys-out", help="把更新過的項目（tool:/plugin: key）寫到這個檔案，給 CI 接著掃描")
+    x.add_argument("--json", action="store_true")
+    x.set_defaults(fn=cmd_versions)
 
     x = sub.add_parser("adopt", help="把專案內自建的 skill 送進 hub 的 domain 層（開 PR）")
     x.add_argument("names", nargs="*", help="不填 = 所有尚未收編的自建 skill")

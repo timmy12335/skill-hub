@@ -5,6 +5,8 @@
     {
       "id": "archify",
       "license": "Apache-2.0",
+      "version": null,
+      "version_note": "用 skills CLI 從 GitHub 最新版安裝，上游沒有版本號，所以不追蹤。",
       "homepage": "https://github.com/tt-a1i/archify",
       "check": null,
       "install": {

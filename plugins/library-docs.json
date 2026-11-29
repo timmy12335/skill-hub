@@ -6,13 +6,15 @@
       "id": "context7",
       "group": "library-docs",
       "license": "MIT",
+      "version": "0.13.0",
+      "upstream": "npm:ctx7",
       "homepage": "https://github.com/upstash/context7",
       "scan": "https://github.com/upstash/context7/tree/master/skills/find-docs",
       "check": null,
       "install": {
-        "claude": "npx -y ctx7@0.13.0 setup --cli --project --claude --yes",
-        "codex": "npx -y ctx7@0.13.0 setup --cli --project --codex --yes",
-        "cursor": "npx -y ctx7@0.13.0 setup --cli --project --cursor --yes"
+        "claude": "npx -y ctx7@{version} setup --cli --project --claude --yes",
+        "codex": "npx -y ctx7@{version} setup --cli --project --codex --yes",
+        "cursor": "npx -y ctx7@{version} setup --cli --project --cursor --yes"
       },
       "skills": [
         "find-docs"

@@ -1,0 +1,27 @@
+{
+  "description": "文件處理：Anthropic 官方 document-skills（xlsx、docx、pptx、pdf）。",
+  "tier": "domain",
+  "agent_plugins": [
+    {
+      "id": "document-skills@anthropic-agent-skills",
+      "version": "1.0.0",
+      "upstream": "marketplace:anthropics/skills#document-skills",
+      "license": "見各 skill 的 LICENSE",
+      "homepage": "https://github.com/anthropics/skills",
+      "marketplace": {
+        "name": "anthropic-agent-skills",
+        "repo": "anthropics/skills"
+      },
+      "install": {
+        "codex": "Codex 內建 documents / spreadsheets / presentations / pdf plugin，不用另外裝",
+        "cursor": "/add-plugin document-skills"
+      },
+      "provides": [
+        "xlsx",
+        "docx",
+        "pptx",
+        "pdf"
+      ]
+    }
+  ]
+}

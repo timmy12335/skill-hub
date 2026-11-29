@@ -35,6 +35,16 @@ jobs:
             fi
           done
           exit $fail
+      - name: Check external plugin/tool versions
+        run: python3 tools/skillctl.py versions --json > /dev/null
+      - name: Require a CHANGELOG entry when a pinned external version changes
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          if git diff "origin/${{ github.base_ref }}" -- plugins/*.json skillhub.json teams | grep -E '^[+-] *"version":' >/dev/null; then
+            git diff --name-only "origin/${{ github.base_ref }}" -- plugins/CHANGELOG.md | grep -q . \
+              || { echo "::error::外部 plugin／工具的 version 有改，但 plugins/CHANGELOG.md 沒有紀錄（用 skillctl versions --bump 會自動寫）"; exit 1; }
+          fi
 
   # 選用：在 repo secrets 設 ANTHROPIC_API_KEY 後，對有變更的 core / always-on skill 跑真正的 eval
   eval:

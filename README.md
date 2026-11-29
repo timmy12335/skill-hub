@@ -22,7 +22,8 @@ skill-hub/
 │           ├── scripts/         需要時才執行的腳本
 │           ├── evals/cases.jsonl
 │           └── CHANGELOG.md
-├── plugins/*.json      skill 組合包
+├── plugins/*.json      skill 組合包（外部 plugin／工具帶 version 與 upstream）
+├── plugins/CHANGELOG.md  外部 plugin／工具的版本變更紀錄
 ├── teams/*.json        各團隊的必裝與建議
 ├── telemetry/*.json    成員送進來的匿名使用彙總（看板用）
 ├── security/scan-results.json  安全掃描結果與已接受的風險
@@ -178,9 +179,59 @@ skillctl tools --run    # 直接執行（會跑第三方安裝程式）
 
 - 組合包可以用 `extends` 引用其他組合包，`starter` 透過它帶入 `code-graph`。
 - 工具安裝的 skill（例如 `graphify`、`archify`、`gitnexus-*`）列入保留名，也不會被當成自建 skill 送去 adopt。
-- **同類工具只開一個**：graphify、GitNexus、understand-anything 都是程式碼圖譜，同時開會互搶；Context7 的 CLI 模式（`find-docs`）和 MCP 模式（`context7-mcp`）也一樣。`sync` 和 `doctor` 會警告。
+- **同類工具只開一個**：graphify、GitNexus、understand-anything 都是程式碼圖譜，同時開會互搶；Context7 的 CLI 模式（`find-docs`）、MCP 模式（`context7-mcp`）和 ECC 的 `documentation-lookup` 也一樣；playwright 的各種實作、impeccable 和 ui-ux-pro-max 同理。`sync` 和 `doctor` 會警告。
 - **Context7**：雲端服務，查詢內容會送到 context7.com，第一次安裝要登入（或 `--api-key`）。因此是 core 但不預設，需要的專案 `skillctl install plugin:library-docs`。CLI 和 MCP 模式只開一個，`doctor` 會警告。安全掃描只掃實際安裝的 `skills/find-docs`（組合包的 `scan` 欄位），不掃整個 monorepo。
 - **GitNexus**：非商業授權，商業專案不要用。一律用 `gitnexus analyze --index-only`；不加這個參數它會改寫 CLAUDE.md／AGENTS.md、註冊 hook、安裝 skill，和 skill-hub 搶著管專案設定。
+
+## 盤點清單導入的組合包
+
+2026-11-24 盤點 Claude Code、Codex、Cursor 後，把實際在用的 plugin 與 skill 收成組合包（`version` 是盤點時本機的版本，見 [plugins/CHANGELOG.md](plugins/CHANGELOG.md)）：
+
+| 組合包 | 內容 | 層級 | 固定版本 | 備註 |
+|---|---|---|---|---|
+| `impeccable` | [impeccable](https://github.com/pbakaus/impeccable)（`/impeccable polish`、`audit`、`critique`…） | domain | 4.1.1 | 與 ui-ux-pro-max 重疊，選一個 |
+| `ui-ux-pro-max` | [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（風格、配色、字型、圖表資料庫） | domain | 2.13.0 | 同上 |
+| `understand-anything` | [Understand-Anything](https://github.com/Egonex-AI/Understand-Anything)（`/understand` 系列） | domain | 2.9.4 | code-graph 類，和 graphify 只開一個 |
+| `cloudflare` | [cloudflare/skills](https://github.com/cloudflare/skills)＋Cloudflare MCP | domain | 1.0.0 | 需要 Cloudflare 帳號 |
+| `postman` | [Postman plugin](https://github.com/postmanlabs/postman-plugin) | domain | 2.0.1 | |
+| `playwright` | 官方 Playwright MCP plugin | core | 無版本號 | 盤點有 4 種實作，統一用這個；`playwright-skill` 列為同類，重複時 doctor 會警告 |
+| `documents` | Anthropic document-skills（xlsx、docx、pptx、pdf） | domain | 1.0.0 | |
+| `ecc-core` | ECC 精選：coding-standards、security-review、git-workflow、search-first、api-design、e2e-testing、deep-research、architecture-decision-records、codebase-onboarding、context-budget、strategic-compact、skill-stocktake、agent-sort | core | 2.2.3 | 不在 starter |
+| `ecc-frontend` / `ecc-infra` / `ecc-python` / `ecc-content` | ECC 的前端、資料庫與部署、Python、內容社群 skill | domain | 2.2.3 | 其他語言複製 `ecc-python.json` 改 skills |
+
+- **ECC 不再用 full profile**：組合包用 ECC 的選擇性安裝（`ecc-install --skills …`）只裝列出的 skill，不裝 hooks、agents、commands。和 superpowers 重疊的流程類（`tdd-workflow`、`verification-loop`、`plan`、`blueprint`、`prp-*`、`multi-*`、`orchestrate`、`continuous-learning`）刻意不收；`documentation-lookup` 和 Context7 同類也不收。盤點建議封存的產業類 skill 都沒有收。導入前請先移除本機 2026-04 用 full profile 裝的 ECC，否則同名 skill 會有兩份。
+- **superpowers** 已是 hub 必裝，固定 7.0.0。Codex 同時啟用兩份 superpowers、Claude 快取殘留 5.0.7，`skillctl versions` 和 `doctor` 都會列出來。
+- **沒有收的**：claude.ai 帳號層的 plugin 與 connector（engineering、design、figma、Notion…）不在 skill-hub 管理範圍；Codex 的 `ob-*`（Obsidian LLM Wiki）是你自建的 skill，在那個專案執行 `skillctl adopt` 送進 hub 即可。
+
+```bash
+skillctl install plugin:impeccable        # 前端專案
+skillctl install plugin:ecc-core          # 想要 ECC 的通用 skill
+skillctl tools                            # ECC 這類工具組合包會列出安裝指令（版本已固定）
+```
+
+## 外部 plugin／工具的版本
+
+hub 自己的 skill 用 `SKILL.md` 的 `metadata.version` 和各自的 `CHANGELOG.md` 管版本（CI 會擋「有改但沒升版號」）。外部的 plugin 和工具不在 hub 裡，改成在宣告它的 JSON 記錄：
+
+```json
+{ "id": "impeccable@impeccable", "version": "4.1.1", "upstream": "github:pbakaus/impeccable" }
+```
+
+- `version`：目前採用、掃描過的版本。工具的安裝指令可以寫 `{version}`（例如 `npm install -g gitnexus@{version}`），會換成這個值，所以每台電腦裝到的都一樣。
+- `upstream`：去哪裡查新版。`github:<owner>/<repo>[/<plugin.json 路徑>]`（預設 `.claude-plugin/plugin.json`）、`marketplace:<owner>/<repo>#<plugin>`、`npm:<套件>`、`pypi:<套件>`。沒有版本號的（官方 playwright、archify）留空，`versions` 會標「不追蹤上游」。
+
+```bash
+skillctl versions                    # 固定版本＋本機實際裝的版本（Claude／Codex／Cursor 的 plugin 快取、CLI --version）
+skillctl versions --check            # 再查上游最新版，標出「有新版」
+skillctl versions --bump impeccable  # 改成上游最新（或 --to 4.12.0），寫進 plugins/CHANGELOG.md
+skillctl versions --bump ecc         # 同一個套件的組合包（ecc-core、ecc-frontend…）一起改
+skillctl versions --bump-all --note "例行更新"
+```
+
+- 改版後舊版本的安全掃描（包含已接受的風險）會失效，`doctor` 會要求 `skillctl scan <key>` 重掃。
+- `doctor` 會比對本機版本：本機有和 hub 固定版本不同的版本（舊版殘留、還沒更新、或有人先升了）就提醒。
+- **CI**：`skills-ci` 檢查 JSON 格式，且外部版本有改時 `plugins/CHANGELOG.md` 一定要有紀錄。`upstream-versions` 每週一自動查上游，有新版就改版本、寫 CHANGELOG、跑安全掃描，開 `versions/<日期>` PR 給你審（不會自動合併；需在 repo Settings → Actions 允許 Actions 建立 PR）。
+- Claude Code 的 plugin 由 Claude Code 自己安裝與更新，`version` 對它是「審核過的版本」而不是強制鎖定；實際版本是否一致靠 `versions`／`doctor` 檢查。
 
 ## 安全掃描
 

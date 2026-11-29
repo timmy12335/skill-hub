@@ -1,0 +1,17 @@
+{
+  "description": "瀏覽器自動化與 E2E 測試：官方 Playwright MCP plugin（Microsoft）。盤點時發現有 4 種 playwright 實作，hub 統一用這個。",
+  "tier": "core",
+  "agent_plugins": [
+    {
+      "id": "playwright@claude-plugins-official",
+      "version": null,
+      "upstream": null,
+      "version_note": "官方 marketplace 沒有給這個 plugin 版本號，由 Claude Code 自動更新。",
+      "homepage": "https://github.com/microsoft/playwright-mcp",
+      "install": {
+        "codex": "Codex 內建 playwright plugin，不用另外裝",
+        "cursor": "Cursor 設定 → Plugins 搜尋 playwright"
+      }
+    }
+  ]
+}
