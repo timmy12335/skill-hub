@@ -1,13 +1,45 @@
 {
   "description": "前端團隊：查最新框架文件，commit 訊息統一格式。",
-  "owners": ["@timmy12335"],
+  "owners": [
+    "@timmy12335"
+  ],
   "required": {
-    "skills": ["commit-message"],
-    "plugins": ["library-docs"],
+    "skills": [
+      "commit-message"
+    ],
+    "plugins": [
+      "library-docs"
+    ],
     "agent_plugins": []
   },
   "recommended": {
     "skills": [],
-    "plugins": ["docs-visual"]
-  }
+    "plugins": [
+      "docs-visual"
+    ]
+  },
+  "combos": [
+    {
+      "name": "UI 設計品質",
+      "for": "要做出完成度高的介面",
+      "items": {
+        "plugin:impeccable": "polish／audit／critique 介面細節（和 ui-ux-pro-max 二選一）"
+      }
+    },
+    {
+      "name": "前端測試",
+      "for": "要寫 E2E 或在瀏覽器裡驗證",
+      "items": {
+        "plugin:playwright": "官方 Playwright MCP，在真瀏覽器操作",
+        "plugin:ecc-frontend": "ECC 前端寫法與元件模式"
+      }
+    },
+    {
+      "name": "改到 API 時",
+      "for": "前後端一起改、要和後端對契約",
+      "items": {
+        "api-breaking-change": "改 request／response 前先確認不會壞掉"
+      }
+    }
+  ]
 }

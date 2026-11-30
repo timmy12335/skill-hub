@@ -75,6 +75,8 @@ th.num { text-align: right; }
 .cmdbox[hidden] { display: none; }
 .cmdrow { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; flex-wrap: wrap; }
 .cmdrow code { flex: 1 1 260px; font: 13px var(--mono); background: var(--accent-soft); padding: 6px 10px; border-radius: 6px; overflow-wrap: anywhere; }
+.linkbtn { all: unset; cursor: pointer; color: var(--accent); font-size: 12px; font-weight: 500; }
+.linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cmdbox button, .cmdrow .cp { font: inherit; color: var(--panel); background: var(--accent); border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
 svg.spark { display: block; }
 .teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
@@ -112,6 +114,24 @@ footer code { font-family: var(--mono); }
 .item .d { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
 .src { font: 11px var(--mono); color: var(--muted); }
 .team { cursor: pointer; }
+.combos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.combo-team { padding: 14px 16px; display: grid; gap: 12px; align-content: start; }
+.combo-team > h3 { margin: 0; font-size: 1rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.combo { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+.combo:first-of-type { border-top: 0; padding-top: 0; }
+.combo h4 { margin: 0; font-size: .92rem; font-weight: 600; }
+.combo .for { margin: 0; color: var(--muted); font-size: 12px; }
+.combo ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.combo li { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: baseline; font-size: 13px; }
+.combo li .chip { white-space: nowrap; }
+.combo li span:last-child { color: var(--muted); }
+.combo .cmdrow { margin-top: 2px; }
+.combo .cmdrow code { font-size: 12px; }
+.tv-combos { padding: 14px 16px; display: grid; gap: 12px; }
+.tv-combos[hidden] { display: none; }
+.tv-combos > h3 { margin: 0; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.tv-combos .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.tv-combos .combo { border-top: 0; padding-top: 0; }
 .team:hover { border-color: var(--accent); }
 @media (max-width: 560px) { .attn div { grid-template-columns: 1fr; gap: 2px; } }
 </style>
@@ -128,6 +148,7 @@ footer code { font-family: var(--mono); }
   <section class="tv" id="teamview" hidden>
     <div class="panel tv-head" id="tvhead"></div>
     <div class="tv-cols" id="tvcols"></div>
+    <div class="panel tv-combos" id="tvcombos"></div>
   </section>
 
   <section>
@@ -154,6 +175,12 @@ footer code { font-family: var(--mono); }
   <section id="teamsec">
     <h2>團隊必裝</h2>
     <div class="teams" id="teams"></div>
+  </section>
+
+  <section id="combosec">
+    <h2>團隊建議組合</h2>
+    <p class="meta" style="margin:-6px 0 12px">必裝之外，依工作情境選裝。一行指令裝好，寫進專案的 .skillhub.json，之後 sync 會一直保留。</p>
+    <div class="combos" id="combos"></div>
   </section>
 
   <section>
@@ -399,6 +426,7 @@ function itemRows(x, kind) {
 function renderTeamView() {
   $("#teamview").hidden = !TEAM;
   $("#teamsec").hidden = !!TEAM;
+  $("#combosec").hidden = !!TEAM;
   if (!TEAM) return;
   const t = TM[TEAM], x = TEAMX[TEAM];
   const base = D.skills.filter(s => s.tier === "always-on" && s.status === "active").map(s => s.name).concat(D.required_plugins || []);
@@ -409,17 +437,40 @@ function renderTeamView() {
     <p class="meta">已經用 skill-hub 的專案：在 .skillhub.json 加上 "team": "${esc(TEAM)}" 後執行 skillctl sync。外部工具用 skillctl tools 看安裝指令。</p>`;
   $("#tvcols").innerHTML = `
     <div class="panel tv-col"><h3><span>必裝</span><span class="pill p-ok">不能排除</span></h3><div class="items">${itemRows(x.req, "必裝")}</div></div>
-    <div class="panel tv-col"><h3><span>建議</span><span class="pill p-mute">可用 exclude 排除</span></h3><div class="items">${itemRows(x.rec, "建議")}</div></div>
+    <div class="panel tv-col"><h3><span>建議</span><span class="pill p-mute">預設安裝，可用 exclude 排除</span></h3><div class="items">${itemRows(x.rec, "建議")}</div></div>
     <div class="panel tv-col"><h3><span>全部專案共通</span><span class="pill p-mute">hub 預設</span></h3>
       <div class="chips">${base.map(n => `<span class="chip req">${esc(n)}</span>`).join("")}</div>
       <h3 style="margin-top:6px"><span>團隊最常用</span><span class="meta">近 ${D.days} 天</span></h3>
       ${top.length ? `<div class="items">${top.map(s => `<div class="item"><span class="k">${esc(s.name)}</span><span class="v">${s.team_uses[TEAM].toLocaleString()} 次</span></div>`).join("")}</div>` : `<p class="empty">還沒有使用紀錄。</p>`}
     </div>`;
-  document.querySelectorAll("#tvhead .cp").forEach(b => b.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(b.dataset.cmd); b.textContent = "已複製"; } catch (e) { b.textContent = "請手動選取複製"; }
-    setTimeout(() => { b.textContent = "複製"; }, 1600);
-  }));
+  const cb = t.combos || [];
+  $("#tvcombos").hidden = !cb.length;
+  $("#tvcombos").innerHTML = cb.length ? `<h3><span>建議組合</span><span class="pill p-mute">選裝，依工作情境挑</span></h3>
+    <div class="grid">${cb.map(comboHtml).join("")}</div>` : "";
 }
+
+// 建議組合：必裝之外的選裝組合，每組有適用情境、每項的理由和一行安裝指令
+function comboItem(it, why) {
+  const isPlugin = it.startsWith("plugin:"), n = isPlugin ? it.slice(7) : it;
+  const known = isPlugin ? !!BD[n] : !!SK[n];
+  return `<li><span class="chip${known ? "" : " req"}">${esc(it)}</span><span>${esc(why || (isPlugin ? (BD[n] || {}).description : (SK[n] || {}).description) || "")}</span></li>`;
+}
+function comboHtml(c) {
+  return `<div class="combo"><h4>${esc(c.name)}</h4>${c.for ? `<p class="for">適合：${esc(c.for)}</p>` : ""}
+    <ul>${Object.entries(c.items || {}).map(([it, why]) => comboItem(it, why)).join("")}</ul>
+    <div class="cmdrow"><code>${esc(c.install)}</code><button type="button" class="cp" data-cmd="${esc(c.install)}">複製</button></div></div>`;
+}
+const withCombos = D.teams.filter(t => (t.combos || []).length);
+$("#combos").innerHTML = withCombos.length ? withCombos.map(t => `<div class="panel combo-team">
+    <h3><span>${esc(t.name)}</span><button type="button" class="linkbtn" data-team="${esc(t.name)}">看團隊檢視</button></h3>
+    ${t.combos.map(comboHtml).join("")}</div>`).join("")
+  : `<p class="empty panel">還沒有建議組合。在 <code>teams/&lt;團隊&gt;.json</code> 加上 <code>"combos"</code> 後就會出現在這裡。</p>`;
+document.querySelectorAll("#combos .linkbtn").forEach(b => b.addEventListener("click", () => { setTeam(b.dataset.team); window.scrollTo(0, 0); }));
+document.addEventListener("click", async e => {
+  const b = e.target.closest(".cp"); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.cmd); b.textContent = "已複製"; } catch (err) { b.textContent = "請手動選取複製"; }
+  setTimeout(() => { b.textContent = "複製"; }, 1600);
+});
 
 function renderTabs() {
   $("#tabs").innerHTML = `<span class="lbl">檢視</span>` + ["", ...D.teams.map(t => t.name)].map(n =>

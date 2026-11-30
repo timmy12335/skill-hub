@@ -478,7 +478,7 @@ skillctl teams                    <span class="c"># 看每個團隊必裝什麼<
   <div class="tbl"><table>
     <thead><tr><th>團隊</th><th>必裝</th><th>建議</th></tr></thead>
     <tbody>
-      <tr><td><b>backend</b> 後端</td><td><code>backend-kit</code>：commit-message、<b>api-breaking-change</b>（改 API 前檢查破壞性變更與上線順序）、<b>incident-postmortem</b>（無責事故報告）；<code>library-docs</code>（Context7 查最新文件）</td><td>ecc-core、ecc-infra（Postgres、遷移、Docker、部署）、postman、code-graph（graphify）</td></tr>
+      <tr><td><b>backend</b> 後端</td><td><code>backend-kit</code>：commit-message、<b>api-breaking-change</b>（改 API 前檢查破壞性變更與上線順序）、<b>incident-postmortem</b>（無責事故報告）；<code>library-docs</code>（Context7 查最新文件）</td><td>ecc-core、ecc-infra（Postgres、遷移、Docker、部署）、code-graph（graphify）</td></tr>
       <tr><td><b>frontend</b> 前端</td><td>commit-message、<code>library-docs</code></td><td>docs-visual（archify）</td></tr>
       <tr><td><b>pm</b> PM</td><td><code>pm-kit</code>：<b>prd-writing</b>（PRD、使用者故事、Given/When/Then）、<b>meeting-notes</b>（決議／待辦／待確認＋會後訊息）；<code>documents</code>（docx、pptx、xlsx、pdf）</td><td>docs-visual（流程圖）</td></tr>
       <tr><td><b>sales</b> 業務</td><td><code>sales-kit</code>：<b>sales-proposal</b>（提案與報價，金額會重算、不自訂價格）、<b>customer-followup</b>（跟進信＋CRM 紀錄）、meeting-notes；<code>documents</code></td><td>ecc-content（品牌語氣、文章）</td></tr>
@@ -491,6 +491,28 @@ skillctl teams                    <span class="c"># 看每個團隊必裝什麼<
     <figure class="shot"><img src="screenshots/team-pm.jpg" alt="看板的 pm 團隊檢視" loading="lazy"><figcaption>pm 團隊檢視</figcaption></figure>
     <figure class="shot"><img src="screenshots/team-sales.jpg" alt="看板的 sales 團隊檢視" loading="lazy"><figcaption>sales 團隊檢視</figcaption></figure>
   </div>
+  <h3>建議組合（選裝）</h3>
+  <p>必裝和建議之外，每個團隊還有幾組依工作情境挑的「建議組合」，每項附理由。<code>sync</code> 不會自動裝，用一行指令裝進專案（寫進 <code>.skillhub.json</code>，之後一直保留）。看板的「團隊建議組合」區塊和團隊檢視都能直接複製指令，<code>skillctl teams</code> 也會列出。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>團隊</th><th>組合（適合）</th><th>安裝</th></tr></thead>
+    <tbody>
+      <tr><td>backend</td><td>Python 服務（Python／Django 服務）</td><td><code>skillctl install plugin:ecc-python</code></td></tr>
+      <tr><td>backend</td><td>API 優先開發（先定規格再實作）</td><td><code>skillctl install plugin:postman plugin:docs-visual</code></td></tr>
+      <tr><td>backend</td><td>部署到 Cloudflare</td><td><code>skillctl install plugin:cloudflare</code></td></tr>
+      <tr><td>frontend</td><td>UI 設計品質</td><td><code>skillctl install plugin:impeccable</code></td></tr>
+      <tr><td>frontend</td><td>前端測試（E2E、瀏覽器驗證）</td><td><code>skillctl install plugin:playwright plugin:ecc-frontend</code></td></tr>
+      <tr><td>frontend</td><td>改到 API 時</td><td><code>skillctl install api-breaking-change</code></td></tr>
+      <tr><td>pm</td><td>看懂系統（和工程討論架構）</td><td><code>skillctl install plugin:code-graph api-breaking-change</code></td></tr>
+      <tr><td>pm</td><td>產品上線溝通</td><td><code>skillctl install plugin:ecc-content customer-followup</code></td></tr>
+      <tr><td>sales</td><td>提案視覺化</td><td><code>skillctl install plugin:docs-visual</code></td></tr>
+      <tr><td>sales</td><td>需求交接給 PM</td><td><code>skillctl install prd-writing</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="pre"><pre><span class="k">"combos"</span>: [
+  { <span class="k">"name"</span>: <span class="s">"Python 服務"</span>, <span class="k">"for"</span>: <span class="s">"用 Python／Django 寫的服務"</span>,
+    <span class="k">"items"</span>: { <span class="k">"plugin:ecc-python"</span>: <span class="s">"Python 寫法、pytest 測試、Django 慣例"</span> } }
+]</pre></div>
+  <figure class="shot"><img src="screenshots/combos.jpg" alt="看板的團隊建議組合區塊：每個團隊幾組選裝組合、理由與安裝指令" loading="lazy"><figcaption>團隊建議組合（全部檢視）</figcaption></figure>
   <p class="note"><b>截圖用的是範例資料</b>（8 個假專案、30 天隨機用量），只是示意畫面長什麼樣子。</p>
 </section>
 

@@ -1,13 +1,46 @@
 {
   "description": "後端團隊：改 API 前先檢查破壞性變更、事故後用同一格式復盤，查最新框架文件，commit 訊息統一格式。",
-  "owners": ["@timmy12335"],
+  "owners": [
+    "@timmy12335"
+  ],
   "required": {
     "skills": [],
-    "plugins": ["backend-kit", "library-docs"],
+    "plugins": [
+      "backend-kit",
+      "library-docs"
+    ],
     "agent_plugins": []
   },
   "recommended": {
     "skills": [],
-    "plugins": ["ecc-core", "ecc-infra", "postman", "code-graph"]
-  }
+    "plugins": [
+      "ecc-core",
+      "ecc-infra",
+      "code-graph"
+    ]
+  },
+  "combos": [
+    {
+      "name": "Python 服務",
+      "for": "用 Python／Django 寫的服務",
+      "items": {
+        "plugin:ecc-python": "Python 寫法、pytest 測試、Django 慣例"
+      }
+    },
+    {
+      "name": "API 優先開發",
+      "for": "要先定規格、給前端或外部串接的 API",
+      "items": {
+        "plugin:postman": "先 mock 再實作，CI 跑 collection",
+        "plugin:docs-visual": "把 API 流程和架構畫成圖給呼叫端看"
+      }
+    },
+    {
+      "name": "部署到 Cloudflare",
+      "for": "Workers、Durable Objects、Pages",
+      "items": {
+        "plugin:cloudflare": "Wrangler 與 Workers 指引＋Cloudflare MCP"
+      }
+    }
+  ]
 }

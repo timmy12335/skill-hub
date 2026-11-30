@@ -148,7 +148,7 @@ hub 只放 skill 和設定，不要放 API key、客戶資料、內部網址或�
 
 | 團隊 | 必裝 | 建議 |
 |---|---|---|
-| `backend` 後端 | `backend-kit`：commit-message、**api-breaking-change**（改 API 前檢查破壞性變更與上線順序）、**incident-postmortem**（無責事故報告）；`library-docs`（Context7） | ecc-core、ecc-infra、postman、code-graph |
+| `backend` 後端 | `backend-kit`：commit-message、**api-breaking-change**（改 API 前檢查破壞性變更與上線順序）、**incident-postmortem**（無責事故報告）；`library-docs`（Context7） | ecc-core、ecc-infra、code-graph |
 | `frontend` 前端 | commit-message、`library-docs` | docs-visual |
 | `pm` PM | `pm-kit`：**prd-writing**（PRD、使用者故事、Given/When/Then）、**meeting-notes**（決議／待辦／待確認＋會後訊息）；`documents`（docx、pptx、xlsx、pdf） | docs-visual |
 | `sales` 業務 | `sales-kit`：**sales-proposal**（提案與報價，金額會重算、不自訂價格）、**customer-followup**（跟進信＋CRM 紀錄）、meeting-notes；`documents` | ecc-content |
@@ -160,6 +160,35 @@ hub 只放 skill 和設定，不要放 API key、客戶資料、內部網址或�
 | ![backend 團隊檢視](docs/screenshots/team-backend.jpg) | ![pm 團隊檢視](docs/screenshots/team-pm.jpg) | ![sales 團隊檢視](docs/screenshots/team-sales.jpg) |
 
 （截圖是範例資料。）
+
+### 建議組合（選裝）
+
+必裝和建議之外，每個團隊可以在 `teams/<團隊>.json` 加上 `combos`：依工作情境挑的選裝組合，每項附理由。`sync` 不會自動裝，用一行 `skillctl install` 裝進專案（會寫進 `.skillhub.json`，之後 sync 會一直保留）。
+
+```json
+"combos": [
+  { "name": "Python 服務", "for": "用 Python／Django 寫的服務",
+    "items": { "plugin:ecc-python": "Python 寫法、pytest 測試、Django 慣例" } }
+]
+```
+
+| 團隊 | 組合 | 安裝 |
+|---|---|---|
+| backend | Python 服務 | `skillctl install plugin:ecc-python` |
+| backend | API 優先開發 | `skillctl install plugin:postman plugin:docs-visual` |
+| backend | 部署到 Cloudflare | `skillctl install plugin:cloudflare` |
+| frontend | UI 設計品質 | `skillctl install plugin:impeccable` |
+| frontend | 前端測試 | `skillctl install plugin:playwright plugin:ecc-frontend` |
+| frontend | 改到 API 時 | `skillctl install api-breaking-change` |
+| pm | 看懂系統 | `skillctl install plugin:code-graph api-breaking-change` |
+| pm | 產品上線溝通 | `skillctl install plugin:ecc-content customer-followup` |
+| sales | 提案視覺化 | `skillctl install plugin:docs-visual` |
+| sales | 需求交接給 PM | `skillctl install prd-writing` |
+
+`skillctl teams` 會列出每組的安裝指令；看板有「團隊建議組合」區塊，團隊檢視裡也有，按「複製」即可。`lint` 會檢查組合引用的項目存在，並提醒已經是必裝或建議的項目。
+
+![團隊建議組合](docs/screenshots/combos.jpg)
+
 
 ## 使用看板
 

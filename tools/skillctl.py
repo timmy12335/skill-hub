@@ -286,6 +286,19 @@ def cmd_lint(a):
                 if not (HUB_ROOT / "plugins" / f"{b}.json").exists():
                     print(f"✗ teams/{t}.json 的 {sec} 引用不存在的組合包：{b}")
                     n_err += 1
+        have = set(d.get("required", {}).get("skills", []) + d.get("recommended", {}).get("skills", [])
+                   + ["plugin:" + b for b in d.get("required", {}).get("plugins", []) + d.get("recommended", {}).get("plugins", [])])
+        for c in d.get("combos", []):
+            if not c.get("name") or not c.get("items"):
+                print(f"✗ teams/{t}.json 的 combos 每一組都要有 name 和 items")
+                n_err += 1
+            for it in c.get("items", {}):
+                ok = (HUB_ROOT / "plugins" / f"{it[7:]}.json").exists() if it.startswith("plugin:") else it in skills
+                if not ok:
+                    print(f"✗ teams/{t}.json 的建議組合「{c.get('name')}」引用不存在的項目：{it}")
+                    n_err += 1
+                elif it in have:
+                    print(f"! teams/{t}.json 的建議組合「{c.get('name')}」裡的 {it} 已經是必裝或建議，sync 本來就會裝")
         for ap in d.get("required", {}).get("agent_plugins", []):
             if "@" not in (ap if isinstance(ap, str) else ap.get("id", "")):
                 print(f"✗ teams/{t}.json 的 agent_plugins 要寫成 名稱@marketplace")
@@ -2200,6 +2213,8 @@ def cmd_teams(a):
         rec = d.get("recommended", {})
         if rec.get("skills") or rec.get("plugins"):
             print(f"  建議：{', '.join(rec.get('skills', []) + ['plugin:' + b for b in rec.get('plugins', [])])}")
+        for c in d.get("combos", []):
+            print(f"  建議組合「{c['name']}」（{c.get('for', '')}）：{combo_install(c)}")
 
 
 def reporter_id() -> str:
@@ -2305,6 +2320,11 @@ def team_has_skill(sec: dict, name: str) -> bool:
     return False
 
 
+def combo_install(c: dict) -> str:
+    """建議組合的一行安裝指令：skillctl install 會寫進專案的 .skillhub.json 再 sync。"""
+    return "skillctl install " + " ".join(c.get("items", {}))
+
+
 def collect_dashboard(days: int, local: bool) -> dict:
     skills = all_skills()
     scans = read_json(SCAN_RESULTS)
@@ -2345,6 +2365,7 @@ def collect_dashboard(days: int, local: bool) -> dict:
         ps = [p for p in projects.values() if t in p.get("teams", [])]
         tm.append({"name": t, "description": d.get("description", ""), "owners": d.get("owners", []),
                    "required": d.get("required", {}), "recommended": d.get("recommended", {}),
+                   "combos": [dict(c, install=combo_install(c)) for c in d.get("combos", [])],
                    "projects": len(ps), "compliant": sum(1 for p in ps if not p.get("missing_required")),
                    "uses": sum(u["count"] for u in usage if t in (u.get("team") or "").split(","))})
     hub = read_json(HUB_ROOT / "skillhub.json")

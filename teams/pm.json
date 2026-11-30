@@ -1,13 +1,38 @@
 {
   "description": "PM 團隊：需求寫成 PRD、會議整理出決議與待辦，產出 Word／簡報／試算表。",
-  "owners": ["@timmy12335"],
+  "owners": [
+    "@timmy12335"
+  ],
   "required": {
     "skills": [],
-    "plugins": ["pm-kit", "documents"],
+    "plugins": [
+      "pm-kit",
+      "documents"
+    ],
     "agent_plugins": []
   },
   "recommended": {
     "skills": [],
-    "plugins": ["docs-visual"]
-  }
+    "plugins": [
+      "docs-visual"
+    ]
+  },
+  "combos": [
+    {
+      "name": "看懂系統",
+      "for": "要和工程討論架構、估影響範圍",
+      "items": {
+        "plugin:code-graph": "graphify 把程式庫畫成知識圖譜，可以直接問",
+        "api-breaking-change": "評估需求改動會不會影響既有客戶端"
+      }
+    },
+    {
+      "name": "產品上線溝通",
+      "for": "發版說明、對外公告、通知客戶",
+      "items": {
+        "plugin:ecc-content": "文章、品牌語氣、跨平台發文",
+        "customer-followup": "寫給重點客戶的上線通知信"
+      }
+    }
+  ]
 }
