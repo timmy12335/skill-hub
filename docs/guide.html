@@ -478,7 +478,7 @@ skillctl dashboard --local --out site/index.html    <span class="c"># 在本機�
   <ol class="steps">
     <li><div>
       <h3>從範本建立</h3>
-      <div class="pre"><pre>skillctl new api-review --tier domain --owner egbert</pre></div>
+      <div class="pre"><pre>skillctl new api-review --tier domain --owner alice</pre></div>
       <p>一律先放 <span class="pill p-domain">domain</span>。用量穩定後用 <code>skillctl promote</code> 升到 <span class="pill p-core">core</span>，只有幾乎每次對話都用得到的才升到 <span class="pill p-always">always-on</span>（見<a href="#tiers">升級與退場</a>）。</p>
     </div></li>
     <li><div>
@@ -587,7 +587,7 @@ skillctl scan --scanner cisco x    <span class="c"># 這次改用另一個掃描
 api-review：domain → core
   ✓ lint 無錯誤
   ✓ 狀態為 active（目前 active）
-  ✓ 有負責人（egbert）
+  ✓ 有負責人（alice）
   ✓ eval 案例 ≥ 5（目前 5）
   ✗ 目前版本的 eval 通過率 ≥ 70%（沒跑過 eval）
   ✓ description ≤ 1024 字元（目前 127）

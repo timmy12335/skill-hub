@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# 公開 repo 的 pre-commit 檢查。啟用：git config core.hooksPath .githooks
+# 1) tools/check_public.py：個資、本機路徑、常見金鑰格式、本機 .public-denylist
+# 2) gitleaks（有裝才跑；CI 一定會跑）：完整的金鑰規則
+set -euo pipefail
+root=$(git rev-parse --show-toplevel)
+
+python3 "$root/tools/check_public.py" --staged
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner --config "$root/.gitleaks.toml" "$root"
+else
+  echo "（沒裝 gitleaks，只做了基本檢查。建議安裝：brew install gitleaks）" >&2
+fi

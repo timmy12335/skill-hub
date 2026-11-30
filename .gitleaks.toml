@@ -1,0 +1,9 @@
+# gitleaks 設定：沿用官方預設規則，只加上本 repo 的已知誤判。
+# CI（.github/workflows/public-safety.yml）與 .githooks/pre-commit 都讀這個檔。
+[extend]
+useDefault = true
+
+[allowlist]
+description = "文件裡的佔位值"
+paths = ['''tools/check_public\.py''']
+regexes = ['''\$\{\{\s*secrets\.[A-Z0-9_]+\s*\}\}''']
