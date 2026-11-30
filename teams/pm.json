@@ -1,0 +1,13 @@
+{
+  "description": "PM 團隊：需求寫成 PRD、會議整理出決議與待辦，產出 Word／簡報／試算表。",
+  "owners": ["@timmy12335"],
+  "required": {
+    "skills": [],
+    "plugins": ["pm-kit", "documents"],
+    "agent_plugins": []
+  },
+  "recommended": {
+    "skills": [],
+    "plugins": ["docs-visual"]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "description": "後端團隊：改 API 前先檢查破壞性變更、事故後用同一格式復盤，查最新框架文件，commit 訊息統一格式。",
+  "owners": ["@timmy12335"],
+  "required": {
+    "skills": [],
+    "plugins": ["backend-kit", "library-docs"],
+    "agent_plugins": []
+  },
+  "recommended": {
+    "skills": [],
+    "plugins": ["ecc-core", "ecc-infra", "postman", "code-graph"]
+  }
+}

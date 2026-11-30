@@ -1,0 +1,5 @@
+{
+  "description": "PM 基本組合：PRD／需求文件、會議紀錄與待辦整理。",
+  "tier": "domain",
+  "skills": ["prd-writing", "meeting-notes"]
+}

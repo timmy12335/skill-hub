@@ -1,0 +1,5 @@
+{
+  "description": "業務基本組合：提案與報價、客戶跟進信與 CRM 紀錄、會議紀錄。",
+  "tier": "domain",
+  "skills": ["sales-proposal", "customer-followup", "meeting-notes"]
+}

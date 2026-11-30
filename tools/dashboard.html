@@ -75,7 +75,7 @@ th.num { text-align: right; }
 .cmdbox[hidden] { display: none; }
 .cmdrow { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; flex-wrap: wrap; }
 .cmdrow code { flex: 1 1 260px; font: 13px var(--mono); background: var(--accent-soft); padding: 6px 10px; border-radius: 6px; overflow-wrap: anywhere; }
-.cmdbox button { font: inherit; color: var(--panel); background: var(--accent); border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+.cmdbox button, .cmdrow .cp { font: inherit; color: var(--panel); background: var(--accent); border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
 svg.spark { display: block; }
 .teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
 .team { padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
@@ -89,6 +89,30 @@ svg.spark { display: block; }
 .mono { font-family: var(--mono); font-size: 12px; }
 footer { color: var(--muted); font-size: 12px; }
 footer code { font-family: var(--mono); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tabs .lbl { color: var(--muted); font-size: 12px; margin-right: 4px; }
+.tabs button { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.tabs button:focus-visible, .modebar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.modebar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.modebar button { font: inherit; font-size: 12px; color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+.tv { display: grid; gap: 14px; }
+.tv[hidden] { display: none; }
+.tv-head { padding: 16px 18px; display: grid; gap: 10px; }
+.tv-head h2 { margin: 0; font-size: 1.25rem; }
+.tv-head p { margin: 0; color: var(--muted); }
+.tv-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.tv-col { padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+.tv-col h3 { margin: 0; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.items { display: grid; gap: 0; }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; }
+.item .k { font-weight: 500; overflow-wrap: anywhere; }
+.item .v { text-align: right; font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.item .d { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+.src { font: 11px var(--mono); color: var(--muted); }
+.team { cursor: pointer; }
+.team:hover { border-color: var(--accent); }
 @media (max-width: 560px) { .attn div { grid-template-columns: 1fr; gap: 2px; } }
 </style>
 </head>
@@ -96,9 +120,15 @@ footer code { font-family: var(--mono); }
 <div class="wrap">
   <header>
     <h1>Skill Hub 看板</h1>
-    <div class="meta" id="meta"></div>
+    <div class="modebar"><span id="mode"></span><span class="meta" id="meta"></span></div>
   </header>
+  <nav class="tabs" id="tabs" aria-label="團隊檢視"></nav>
   <div class="kpis" id="kpis"></div>
+
+  <section class="tv" id="teamview" hidden>
+    <div class="panel tv-head" id="tvhead"></div>
+    <div class="tv-cols" id="tvcols"></div>
+  </section>
 
   <section>
     <h2>需要處理</h2>
@@ -121,7 +151,7 @@ footer code { font-family: var(--mono); }
     </tr></thead><tbody></tbody></table></div>
   </section>
 
-  <section>
+  <section id="teamsec">
     <h2>團隊必裝</h2>
     <div class="teams" id="teams"></div>
   </section>
@@ -159,7 +189,7 @@ footer code { font-family: var(--mono); }
     </div>
   </section>
 
-  <footer>由 <code>skillctl dashboard</code> 產生。使用量來自各成員以 <code>skillctl report</code> 送進 hub 的匿名彙總（不含 prompt 或檔案內容）；專案代號預設是路徑雜湊。</footer>
+  <footer>由 <code>skillctl dashboard</code> 或 <code>skillctl ui</code> 產生。使用量來自各成員以 <code>skillctl report</code> 送進 hub 的匿名彙總（不含 prompt 或檔案內容）；專案代號預設是路徑雜湊。</footer>
 </div>
 
 <script>
@@ -169,42 +199,96 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const pct = v => v == null ? "—" : Math.round(v * 100) + "%";
 const MIN_PASS = (D.promotion && D.promotion.core && D.promotion.core.min_pass) || 0.7;
 
-D.skills.forEach(s => { s.errrate = s.uses ? s.errors / s.uses : null; });
-const active = D.skills.filter(s => s.status === "active");
-const totalUses = D.skills.reduce((a, s) => a + s.uses, 0);
-const teamProjects = D.teams.reduce((a, t) => a + t.projects, 0);
-const teamOk = D.teams.reduce((a, t) => a + t.compliant, 0);
-
-// 需要處理：被擋的掃描、eval 未達標、沒人用的 skill、團隊必裝缺漏、待處理回報
-const attn = [];
-D.skills.forEach(s => {
-  if (s.scan && s.scan.blocked && !s.scan.accepted) attn.push(["bad", "安全掃描", `<b>${esc(s.name)}</b> 被 ${esc(s.scan.scanner)} 判為 ${esc(s.scan.recommendation)}（${s.scan.score}/100）。確認誤判後用 <code>skillctl scan --accept skill:${esc(s.name)}</code>`]);
-  if (s.eval != null && s.eval < MIN_PASS) attn.push(["warn", "Eval", `<b>${esc(s.name)}</b> 通過率 ${pct(s.eval)}，低於 ${pct(MIN_PASS)}`]);
-  if (s.eval != null && s.baseline != null && s.baseline >= s.eval) attn.push(["warn", "Ablation", `<b>${esc(s.name)}</b> 沒有這個 skill 時通過率 ${pct(s.baseline)}，不低於有 skill 的 ${pct(s.eval)}，可考慮退場`]);
-  if (s.status === "active" && s.tier !== "always-on" && !s.uses && D.reporters) attn.push(["mute", "沒人使用", `<b>${esc(s.name)}</b> ${D.days} 天內沒有使用紀錄（退場候選，或 description 讓 agent 找不到）`]);
-  if (s.papercuts) attn.push(["mute", "Papercut", `<b>${esc(s.name)}</b> 有 ${s.papercuts} 則待處理回報`]);
-});
-D.projects.forEach(p => { if ((p.missing_required || []).length) attn.push(["bad", "團隊必裝", `專案 <span class="mono">${esc(p.id)}</span>（${esc((p.teams || []).join(", "))}）缺：${esc(p.missing_required.join(", "))}，請在專案執行 <code>skillctl sync</code>`]); });
-(D.external_scans || []).forEach(e => { if (e.blocked && !e.accepted) attn.push(["bad", "外部掃描", `<b>${esc(e.key)}</b> 判為 ${esc(e.recommendation)}（${e.score}/100），尚未審閱接受`]); });
+D.skills.forEach(s => { s.errrate = s.uses ? s.errors / s.uses : null; s.team_uses = s.team_uses || {}; s.recommended_by = s.recommended_by || []; });
+const SK = Object.fromEntries(D.skills.map(s => [s.name, s]));
+const BD = Object.fromEntries(D.bundles.map(b => [b.name, b]));
+const TM = Object.fromEntries(D.teams.map(t => [t.name, t]));
 const order = {bad: 0, warn: 1, mute: 2};
-(D.external_versions || []).forEach(r => {
-  if (r.rescan) attn.push(["warn", "版本更新", `<b>${esc(r.id)}</b> 已換版本（${esc(r.rescan)}），請執行 <code>skillctl scan ${esc(r.key)}</code> 重新掃描`]);
-  if (r.latest && r.version && r.latest !== r.version) attn.push(["mute", "有新版", `<b>${esc(r.id)}</b> 上游 ${esc(r.latest)}，目前固定 ${esc(r.version)}。到下方「外部 plugin／工具版本」選版本`]);
-});
-attn.sort((a, b) => order[a[0]] - order[b[0]]);
 
+// 團隊的 required / recommended 展開成：hub skill、外部工具（和它帶的 skill）、Claude Code plugin，並記下來自哪個組合包
+function expand(sec) {
+  const out = {skills: new Map(), tools: new Map(), plugins: new Map(), bundles: []};
+  (sec.skills || []).forEach(n => out.skills.set(n, "直接指定"));
+  (sec.agent_plugins || []).forEach(ap => out.plugins.set(typeof ap === "string" ? ap : ap.id, "直接指定"));
+  const todo = [...(sec.plugins || [])], seen = new Set();
+  while (todo.length) {
+    const b = todo.shift(); if (seen.has(b)) continue; seen.add(b); out.bundles.push(b);
+    const d = BD[b]; if (!d) continue;
+    d.skills.forEach(n => { if (!out.skills.has(n)) out.skills.set(n, "plugin:" + b); });
+    d.tools.forEach(t => { if (!out.tools.has(t)) out.tools.set(t, {from: "plugin:" + b, skills: (d.tool_skills || {})[t] || []}); });
+    (d.agent_plugins || []).forEach(ap => { if (!out.plugins.has(ap)) out.plugins.set(ap, "plugin:" + b); });
+    todo.push(...(d.extends || []));
+  }
+  return out;
+}
+const TEAMX = Object.fromEntries(D.teams.map(t => [t.name, {req: expand(t.required || {}), rec: expand(t.recommended || {})}]));
+const teamSkillSet = t => new Set([...TEAMX[t].req.skills.keys(), ...TEAMX[t].rec.skills.keys()]);
+const teamBundleSet = t => new Set([...TEAMX[t].req.bundles, ...TEAMX[t].rec.bundles]);
+
+// 需要處理：被擋的掃描、eval 未達標、沒人用的 skill、團隊必裝缺漏、待處理回報（每項記下關聯的 skill／團隊／組合包，切團隊時用來篩選）
+const attnAll = [];
+const MIN_PASS_ = MIN_PASS;
+D.skills.forEach(s => {
+  const r = {skill: s.name};
+  if (s.scan && s.scan.blocked && !s.scan.accepted) attnAll.push(["bad", "安全掃描", `<b>${esc(s.name)}</b> 被 ${esc(s.scan.scanner)} 判為 ${esc(s.scan.recommendation)}（${s.scan.score}/100）。確認誤判後用 <code>skillctl scan --accept skill:${esc(s.name)}</code>`, r]);
+  if (s.eval != null && s.eval < MIN_PASS_) attnAll.push(["warn", "Eval", `<b>${esc(s.name)}</b> 通過率 ${pct(s.eval)}，低於 ${pct(MIN_PASS_)}`, r]);
+  if (s.eval != null && s.baseline != null && s.baseline >= s.eval) attnAll.push(["warn", "Ablation", `<b>${esc(s.name)}</b> 沒有這個 skill 時通過率 ${pct(s.baseline)}，不低於有 skill 的 ${pct(s.eval)}，可考慮退場`, r]);
+  if (s.status === "active" && s.tier !== "always-on" && !s.uses && D.reporters) attnAll.push(["mute", "沒人使用", `<b>${esc(s.name)}</b> ${D.days} 天內沒有使用紀錄（退場候選，或 description 讓 agent 找不到）`, r]);
+  if (s.papercuts) attnAll.push(["mute", "Papercut", `<b>${esc(s.name)}</b> 有 ${s.papercuts} 則待處理回報`, r]);
+});
+D.projects.forEach(p => { if ((p.missing_required || []).length) attnAll.push(["bad", "團隊必裝", `專案 <span class="mono">${esc(p.id)}</span>（${esc((p.teams || []).join(", "))}）缺：${esc(p.missing_required.join(", "))}，請在專案執行 <code>skillctl sync</code>`, {teams: p.teams || []}]); });
+const extBundle = key => (D.external_versions || []).filter(r => r.key === key).map(r => r.bundle);
+(D.external_scans || []).forEach(e => { if (e.blocked && !e.accepted) attnAll.push(["bad", "外部掃描", `<b>${esc(e.key)}</b> 判為 ${esc(e.recommendation)}（${e.score}/100），尚未審閱接受`, {bundles: extBundle(e.key)}]); });
+(D.external_versions || []).forEach(r => {
+  if (r.rescan) attnAll.push(["warn", "版本更新", `<b>${esc(r.id)}</b> 已換版本（${esc(r.rescan)}），請執行 <code>skillctl scan ${esc(r.key)}</code> 重新掃描`, {bundles: [r.bundle]}]);
+  if (r.latest && r.version && r.latest !== r.version) attnAll.push(["mute", "有新版", `<b>${esc(r.id)}</b> 上游 ${esc(r.latest)}，目前固定 ${esc(r.version)}。到下方「外部 plugin／工具版本」選版本`, {bundles: [r.bundle]}]);
+});
+attnAll.sort((a, b) => order[a[0]] - order[b[0]]);
+function attnFor(t) {
+  if (!t) return attnAll;
+  const sk = teamSkillSet(t), bd = teamBundleSet(t);
+  return attnAll.filter(([, , , r]) => (r.skill && sk.has(r.skill)) || (r.teams && r.teams.includes(t)) || (r.bundles && r.bundles.some(b => bd.has(b) || b === "hub")));
+}
+
+const modeEl = $("#mode");
+if (D.mode === "local-server") {
+  modeEl.innerHTML = `<span class="pill p-ok">本機即時</span> <button type="button" id="reload">重新整理資料</button>`;
+  $("#reload").addEventListener("click", () => location.reload());
+} else {
+  modeEl.innerHTML = `<span class="pill p-mute" title="在 hub 執行 skillctl ui 可看包含本機紀錄的即時看板">靜態快照</span>`;
+}
 $("#meta").textContent = `近 ${D.days} 天 · ${D.reporters} 份回報 · hub ${D.commit || "?"} · 產生於 ${D.generated.replace("T", " ")} UTC`;
 const kpi = (v, l, cls = "") => `<div class="kpi ${cls}"><b>${v}</b><span>${l}</span></div>`;
-$("#kpis").innerHTML = [
-  kpi(active.length, `啟用中的 skill（共 ${D.skills.length}）`),
-  kpi(totalUses.toLocaleString(), `近 ${D.days} 天使用次數`),
-  kpi(D.projects.length, "回報中的專案"),
-  kpi(teamProjects ? Math.round(teamOk / teamProjects * 100) + "%" : "—", `團隊必裝達成（${teamOk}/${teamProjects} 專案）`),
-  kpi(attn.filter(a => a[0] === "bad").length, "需要立即處理", attn.some(a => a[0] === "bad") ? "alert" : ""),
-].join("");
-$("#attn").innerHTML = attn.length
-  ? attn.map(([lv, k, msg]) => `<div><span><span class="pill p-${lv}">${k}</span></span><p>${msg}</p></div>`).join("")
-  : `<p class="empty">目前沒有需要處理的項目。</p>`;
+
+let TEAM = "";
+function renderScope() {
+  const attn = attnFor(TEAM);
+  if (!TEAM) {
+    const active = D.skills.filter(s => s.status === "active");
+    const totalUses = D.skills.reduce((a, s) => a + s.uses, 0);
+    const teamProjects = D.teams.reduce((a, t) => a + t.projects, 0);
+    const teamOk = D.teams.reduce((a, t) => a + t.compliant, 0);
+    $("#kpis").innerHTML = [
+      kpi(active.length, `啟用中的 skill（共 ${D.skills.length}）`),
+      kpi(totalUses.toLocaleString(), `近 ${D.days} 天使用次數`),
+      kpi(D.projects.length, "回報中的專案"),
+      kpi(teamProjects ? Math.round(teamOk / teamProjects * 100) + "%" : "—", `團隊必裝達成（${teamOk}/${teamProjects} 專案）`),
+      kpi(attn.filter(a => a[0] === "bad").length, "需要立即處理", attn.some(a => a[0] === "bad") ? "alert" : ""),
+    ].join("");
+  } else {
+    const t = TM[TEAM], x = TEAMX[TEAM];
+    $("#kpis").innerHTML = [
+      kpi(x.req.skills.size + x.req.tools.size + x.req.plugins.size, "必裝項目（skill＋工具＋plugin）"),
+      kpi(x.rec.skills.size + x.rec.tools.size + x.rec.plugins.size, "建議項目"),
+      kpi(t.uses.toLocaleString(), `近 ${D.days} 天團隊使用次數`),
+      kpi(t.projects ? Math.round(t.compliant / t.projects * 100) + "%" : "—", `必裝達成（${t.compliant}/${t.projects} 專案）`),
+      kpi(attn.filter(a => a[0] === "bad").length, "需要立即處理", attn.some(a => a[0] === "bad") ? "alert" : ""),
+    ].join("");
+  }
+  $("#attn").innerHTML = attn.length
+    ? attn.map(([lv, k, msg]) => `<div><span><span class="pill p-${lv}">${k}</span></span><p>${msg}</p></div>`).join("")
+    : `<p class="empty">目前沒有需要處理的項目。</p>`;
+}
 
 // 趨勢小圖：每日使用次數
 const days = [];
@@ -239,11 +323,11 @@ function renderSkills() {
   const q = $("#q").value.trim().toLowerCase(), ft = $("#ftier").value, fm = $("#fteam").value, fs = $("#fstatus").value;
   try { localStorage.setItem("skillhub-filters", JSON.stringify({q, ftier: ft, fteam: fm, fstatus: fs})); } catch (e) {}
   const rows = D.skills.filter(s => (!q || (s.name + " " + s.description).toLowerCase().includes(q)) && (!ft || s.tier === ft)
-    && (!fm || s.teams.includes(fm) || s.required_by.includes(fm)) && (!fs || s.status === fs));
+    && (!fm || s.teams.includes(fm) || s.required_by.includes(fm) || s.recommended_by.includes(fm)) && (!fs || s.status === fs));
   rows.sort((a, b) => { const x = a[sortK], y = b[sortK]; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
   $("#skills tbody").innerHTML = rows.length ? rows.map(s => `<tr>
     <td><div class="name">${esc(s.name)}${s.status !== "active" ? ` <span class="pill p-warn">${esc(s.status)}</span>` : ""}</div>
-      <div class="desc">${esc(s.description)}</div>${s.required_by.length ? `<div class="chips" style="margin-top:4px">${s.required_by.map(t => `<span class="chip req">${esc(t)} 必裝</span>`).join("")}</div>` : ""}</td>
+      <div class="desc">${esc(s.description)}</div>${s.required_by.length || s.recommended_by.length ? `<div class="chips" style="margin-top:4px">${s.required_by.map(t => `<span class="chip req">${esc(t)} 必裝</span>`).join("")}${s.recommended_by.map(t => `<span class="chip">${esc(t)} 建議</span>`).join("")}</div>` : ""}</td>
     <td><span class="tier tier-${s.tier}">${s.tier}</span></td>
     <td class="mono">v${esc(s.version)}<div class="meta">${esc(s.owner || "—")}</div></td>
     <td class="num">${s.uses.toLocaleString()}</td><td>${spark(s.daily)}</td>
@@ -256,14 +340,14 @@ document.querySelectorAll("#skills th button").forEach(b => b.addEventListener("
   document.querySelectorAll("#skills th button").forEach(x => x.removeAttribute("aria-sort"));
   b.setAttribute("aria-sort", sortDir > 0 ? "ascending" : "descending"); renderSkills();
 }));
-["q","ftier","fteam","fstatus"].forEach(id => $("#" + id).addEventListener("input", renderSkills));
-renderSkills();
+["q","ftier","fstatus"].forEach(id => $("#" + id).addEventListener("input", renderSkills));
+$("#fteam").addEventListener("input", () => setTeam($("#fteam").value));
 
 $("#teams").innerHTML = D.teams.length ? D.teams.map(t => {
   const r = t.required || {}, rec = t.recommended || {};
   const share = t.projects ? t.compliant / t.projects : 0;
   const chips = (arr, cls, pre = "") => (arr || []).map(x => `<span class="chip ${cls}">${pre}${esc(typeof x === "string" ? x : x.id)}</span>`).join("");
-  return `<div class="panel team">
+  return `<div class="panel team" role="button" tabindex="0" data-team="${esc(t.name)}" aria-label="切到 ${esc(t.name)} 團隊檢視">
     <h3><span>${esc(t.name)}</span><span class="pill ${t.projects && t.compliant === t.projects ? "p-ok" : t.projects ? "p-warn" : "p-mute"}">${t.compliant}/${t.projects} 專案達成</span></h3>
     <p>${esc(t.description)}</p>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round(share * 100)}%"></i></div>
@@ -276,12 +360,80 @@ if (D.required_plugins && D.required_plugins.length) $("#teams").insertAdjacentH
   `<div class="panel team"><h3><span>全部專案</span><span class="pill p-mute">hub 預設</span></h3><p>每個專案都會安裝 always-on skill 與下列必裝 plugin。</p>
    <div class="chips">${D.skills.filter(s => s.tier === "always-on" && s.status === "active").map(s => `<span class="chip req">${esc(s.name)}</span>`).join("")}${D.required_plugins.map(p => `<span class="chip req">${esc(p)}</span>`).join("")}</div></div>`);
 
-$("#projects tbody").innerHTML = D.projects.length ? D.projects.map(p => `<tr>
+document.querySelectorAll(".team[data-team]").forEach(el => {
+  el.addEventListener("click", () => setTeam(el.dataset.team));
+  el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTeam(el.dataset.team); } });
+});
+
+function renderProjects() {
+  const ps = D.projects.filter(p => !TEAM || (p.teams || []).includes(TEAM));
+  $("#projects tbody").innerHTML = ps.length ? ps.map(p => `<tr>
   <td class="mono">${esc(p.id)}</td><td>${esc((p.teams || []).join(", ") || "—")}</td><td>${esc((p.agents || []).join(", "))}</td>
   <td class="num">${Object.keys(p.skills || {}).length}</td>
   <td>${(p.missing_required || []).length ? `<span class="pill p-bad">${esc(p.missing_required.join(", "))}</span>` : `<span class="pill p-ok">無</span>`}</td>
   <td class="mono">${esc((p.synced_at || "").slice(0, 10))}</td></tr>`).join("")
-  : `<tr><td colspan="6" class="empty">還沒有專案回報。成員在 hub 執行 <code>skillctl report --pr</code> 後就會出現。</td></tr>`;
+  : `<tr><td colspan="6" class="empty">${TEAM ? `還沒有 ${esc(TEAM)} 團隊的專案回報。專案執行 <code>skillctl init --team ${esc(TEAM)}</code>，成員再執行 <code>skillctl report --pr</code>（或在本機用 <code>skillctl ui</code>）後就會出現。` : "還沒有專案回報。成員在 hub 執行 <code>skillctl report --pr</code> 後就會出現。"}</td></tr>`;
+}
+
+// 團隊檢視：這個團隊實際會裝到什麼、怎麼加入、誰在用
+function itemRows(x, kind) {
+  const rows = [];
+  [...x.skills.entries()].forEach(([n, from]) => {
+    const s = SK[n];
+    rows.push(`<div class="item"><span class="k">${esc(n)} ${s ? `<span class="tier tier-${s.tier}">${s.tier}</span>` : ""}</span>
+      <span class="v">${s ? `v${esc(s.version)} · ${(s.team_uses[TEAM] || 0).toLocaleString()} 次` : "—"}</span>
+      <span class="d">${s ? esc(s.description.split(". Use")[0]) : ""} <span class="src">${esc(from)}</span></span></div>`);
+  });
+  [...x.tools.entries()].forEach(([id, t]) => {
+    const v = (D.external_versions || []).find(r => r.id === id);
+    rows.push(`<div class="item"><span class="k">tool:${esc(id)}</span><span class="v">${v && v.version ? "v" + esc(v.version) : "外部工具"}</span>
+      <span class="d">${t.skills.length ? "安裝後提供 " + esc(t.skills.slice(0, 6).join("、")) + (t.skills.length > 6 ? ` 等 ${t.skills.length} 個 skill` : "") : "外部工具"} <span class="src">${esc(t.from)}</span></span></div>`);
+  });
+  [...x.plugins.entries()].forEach(([id, from]) => {
+    const v = (D.external_versions || []).find(r => r.id === id);
+    rows.push(`<div class="item"><span class="k">${esc(id)}</span><span class="v">${v && v.version ? "v" + esc(v.version) : "Claude Code plugin"}</span>
+      <span class="d">Claude Code plugin，sync 時寫進 .claude/settings.json <span class="src">${esc(from)}</span></span></div>`);
+  });
+  return rows.length ? rows.join("") : `<p class="empty">沒有${kind}項目。</p>`;
+}
+function renderTeamView() {
+  $("#teamview").hidden = !TEAM;
+  $("#teamsec").hidden = !!TEAM;
+  if (!TEAM) return;
+  const t = TM[TEAM], x = TEAMX[TEAM];
+  const base = D.skills.filter(s => s.tier === "always-on" && s.status === "active").map(s => s.name).concat(D.required_plugins || []);
+  const top = D.skills.filter(s => s.team_uses[TEAM]).sort((a, b) => b.team_uses[TEAM] - a.team_uses[TEAM]).slice(0, 5);
+  $("#tvhead").innerHTML = `<h2>${esc(TEAM)} 團隊</h2><p>${esc(t.description)}</p>
+    <p class="meta">負責人 ${esc((t.owners || []).join(", ") || "未設定")} · 設定檔 teams/${esc(TEAM)}.json · ${t.projects} 個專案、${t.compliant} 個必裝齊全 · 近 ${D.days} 天 ${t.uses.toLocaleString()} 次使用</p>
+    <div class="cmdrow"><code>skillctl init --team ${esc(TEAM)}</code><button type="button" class="cp" data-cmd="skillctl init --team ${esc(TEAM)}">複製</button></div>
+    <p class="meta">已經用 skill-hub 的專案：在 .skillhub.json 加上 "team": "${esc(TEAM)}" 後執行 skillctl sync。外部工具用 skillctl tools 看安裝指令。</p>`;
+  $("#tvcols").innerHTML = `
+    <div class="panel tv-col"><h3><span>必裝</span><span class="pill p-ok">不能排除</span></h3><div class="items">${itemRows(x.req, "必裝")}</div></div>
+    <div class="panel tv-col"><h3><span>建議</span><span class="pill p-mute">可用 exclude 排除</span></h3><div class="items">${itemRows(x.rec, "建議")}</div></div>
+    <div class="panel tv-col"><h3><span>全部專案共通</span><span class="pill p-mute">hub 預設</span></h3>
+      <div class="chips">${base.map(n => `<span class="chip req">${esc(n)}</span>`).join("")}</div>
+      <h3 style="margin-top:6px"><span>團隊最常用</span><span class="meta">近 ${D.days} 天</span></h3>
+      ${top.length ? `<div class="items">${top.map(s => `<div class="item"><span class="k">${esc(s.name)}</span><span class="v">${s.team_uses[TEAM].toLocaleString()} 次</span></div>`).join("")}</div>` : `<p class="empty">還沒有使用紀錄。</p>`}
+    </div>`;
+  document.querySelectorAll("#tvhead .cp").forEach(b => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.cmd); b.textContent = "已複製"; } catch (e) { b.textContent = "請手動選取複製"; }
+    setTimeout(() => { b.textContent = "複製"; }, 1600);
+  }));
+}
+
+function renderTabs() {
+  $("#tabs").innerHTML = `<span class="lbl">檢視</span>` + ["", ...D.teams.map(t => t.name)].map(n =>
+    `<button type="button" data-t="${esc(n)}" aria-pressed="${n === TEAM}">${n ? esc(n) : "全部"}</button>`).join("");
+  document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => setTeam(b.dataset.t)));
+}
+function setTeam(t, push = true) {
+  TEAM = TM[t] ? t : "";
+  $("#fteam").value = TEAM;
+  if (push) { try { history.replaceState(null, "", TEAM ? "#team=" + encodeURIComponent(TEAM) : location.pathname + location.search); } catch (e) {} }
+  try { localStorage.setItem("skillhub-team", TEAM); } catch (e) {}
+  renderTabs(); renderScope(); renderTeamView(); renderSkills(); renderProjects();
+}
+window.addEventListener("hashchange", () => setTeam(decodeURIComponent((location.hash.match(/team=([^&]+)/) || [])[1] || ""), false));
 
 $("#bundles tbody").innerHTML = D.bundles.map(b => `<tr><td class="name">${esc(b.name)}</td><td><span class="tier tier-${esc(b.tier)}">${esc(b.tier)}</span></td>
   <td><div class="chips">${b.skills.map(x => `<span class="chip">${esc(x)}</span>`).join("")}${b.tools.map(x => `<span class="chip req">tool:${esc(x)}</span>`).join("")}${b.extends.map(x => `<span class="chip">+${esc(x)}</span>`).join("")}</div></td>
@@ -335,6 +487,13 @@ $("#copy").addEventListener("click", async () => {
   setTimeout(() => { $("#copy").textContent = "複製"; }, 1600);
 });
 renderVers();
+
+{
+  const h = (location.hash.match(/team=([^&]+)/) || [])[1];
+  let t = h ? decodeURIComponent(h) : "";
+  if (!h) { try { t = localStorage.getItem("skillhub-team") || ""; } catch (e) {} }
+  setTeam(t, !!h);
+}
 </script>
 </body>
 </html>

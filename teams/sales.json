@@ -1,0 +1,13 @@
+{
+  "description": "業務團隊：提案與報價、客戶跟進與 CRM 紀錄、會議紀錄，產出 Word／PDF／試算表。",
+  "owners": ["@timmy12335"],
+  "required": {
+    "skills": [],
+    "plugins": ["sales-kit", "documents"],
+    "agent_plugins": []
+  },
+  "recommended": {
+    "skills": [],
+    "plugins": ["ecc-content"]
+  }
+}
