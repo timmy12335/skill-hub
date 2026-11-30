@@ -491,6 +491,9 @@ def group_conflicts(cfg: dict, project: Path) -> dict:
     for tl in active_tools(cfg):
         if tl.get("group"):  # 用工具的主要 skill 名稱比對，才能和已安裝的 skill 對上
             groups.setdefault(tl["group"], set()).add((tl.get("skills") or [tl["id"]])[0])
+    for ap in bundle_agent_plugins(cfg):  # 組合包帶的 plugin 也可以標 group（例如 ponytail 和 caveman 同屬 output-style）
+        if ap.get("group"):
+            groups.setdefault(ap["group"], set()).add((ap.get("provides") or [ap["id"].split("@")[0]])[0])
     for g, members in read_json(HUB_ROOT / "skillhub.json").get("known_tool_groups", {}).items():
         for m in members:
             if skill_present(project, m):
@@ -1499,8 +1502,16 @@ def _local_target(target: str, tmp: Path) -> str:
     m = re.match(r"^(https://github\.com/[^/]+/[^/]+)/tree/([^/]+)/?(.*)$", target)
     repo, branch, sub = (m.group(1), m.group(2), m.group(3)) if m else (target, None, "")
     dest = tmp / "src"
-    cmd = ["git", "clone", "-q", "--depth", "1"] + (["--branch", branch] if branch else []) + [repo, str(dest)]
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    if branch and re.fullmatch(r"[0-9a-f]{40}", branch):  # 固定在 commit：--branch 不吃 SHA，改用 init＋fetch
+        r = None
+        for cmd in (["git", "init", "-q", str(dest)], ["git", "-C", str(dest), "fetch", "-q", "--depth", "1", repo, branch],
+                    ["git", "-C", str(dest), "checkout", "-q", "FETCH_HEAD"]):
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            if r.returncode:
+                break
+    else:
+        cmd = ["git", "clone", "-q", "--depth", "1"] + (["--branch", branch] if branch else []) + [repo, str(dest)]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
     if r.returncode:
         raise RuntimeError(f"clone 失敗：{r.stderr.strip()[-200:]}")
     return str(dest / sub) if sub else str(dest)

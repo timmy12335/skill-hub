@@ -432,6 +432,9 @@ cd ~/projects/my-app &amp;&amp; skillctl sync      <span class="c"># 只會更�
       <tr><td><span class="pill p-domain">documents</span></td><td>Anthropic 的 xlsx、docx、pptx、pdf</td><td>1.0.0</td></tr>
       <tr><td><span class="pill p-core">ecc-core</span></td><td>ECC 精選的通用 skill（程式規範、安全審查、git 流程、API 設計、ADR、接手專案、context 管理…）</td><td>2.2.3</td></tr>
       <tr><td><span class="pill p-domain">ecc-frontend / infra / python / content</span></td><td>ECC 的前端、資料庫與部署、Python、內容社群 skill</td><td>2.2.3</td></tr>
+      <tr><td><span class="pill p-domain">ponytail</span></td><td>「懶惰資深工程師」模式：最少但能動的改動，附 <code>/ponytail-review</code>、<code>/ponytail-audit</code>。常駐，和 caveman 只開一個</td><td>5.3.3</td></tr>
+      <tr><td><span class="pill p-domain">caveman</span></td><td>精簡語氣 skill（<code>/caveman</code>、<code>/caveman ultra</code>）。只收 skill，不裝會架 proxy、預設開統計的 caveman CLI</td><td>5.1.0</td></tr>
+      <tr><td><span class="pill p-domain">idea-hunt</span></td><td>用證據找 AI 能取代、已有人付錢的工作流程，7 階段淘汰。給 PM／業務</td><td>2.0.0</td></tr>
     </tbody>
   </table></div>
   <div class="note"><b>ECC 不再全裝：</b>組合包只用 ECC 的選擇性安裝裝列出的 skill，不裝它的 hooks、agents、commands。和 superpowers 重疊的流程類（TDD、規劃、驗證、平行 agent）刻意不收。導入前先移除本機用 full profile 裝的舊版 ECC，避免同名 skill 有兩份。</div>
@@ -499,13 +502,17 @@ skillctl teams                    <span class="c"># 看每個團隊必裝什麼<
       <tr><td>backend</td><td>Python 服務（Python／Django 服務）</td><td><code>skillctl install plugin:ecc-python</code></td></tr>
       <tr><td>backend</td><td>API 優先開發（先定規格再實作）</td><td><code>skillctl install plugin:postman plugin:docs-visual</code></td></tr>
       <tr><td>backend</td><td>部署到 Cloudflare</td><td><code>skillctl install plugin:cloudflare</code></td></tr>
+      <tr><td>backend</td><td>精簡改動與審查</td><td><code>skillctl install plugin:ponytail</code></td></tr>
       <tr><td>frontend</td><td>UI 設計品質</td><td><code>skillctl install plugin:impeccable</code></td></tr>
       <tr><td>frontend</td><td>前端測試（E2E、瀏覽器驗證）</td><td><code>skillctl install plugin:playwright plugin:ecc-frontend</code></td></tr>
       <tr><td>frontend</td><td>改到 API 時</td><td><code>skillctl install api-breaking-change</code></td></tr>
+      <tr><td>frontend</td><td>精簡改動與審查</td><td><code>skillctl install plugin:ponytail</code></td></tr>
       <tr><td>pm</td><td>看懂系統（和工程討論架構）</td><td><code>skillctl install plugin:code-graph api-breaking-change</code></td></tr>
       <tr><td>pm</td><td>產品上線溝通</td><td><code>skillctl install plugin:ecc-content customer-followup</code></td></tr>
+      <tr><td>pm</td><td>找新題目與驗證（先確認有人會付錢）</td><td><code>skillctl install plugin:idea-hunt</code></td></tr>
       <tr><td>sales</td><td>提案視覺化</td><td><code>skillctl install plugin:docs-visual</code></td></tr>
       <tr><td>sales</td><td>需求交接給 PM</td><td><code>skillctl install prd-writing</code></td></tr>
+      <tr><td>sales</td><td>找新商機</td><td><code>skillctl install plugin:idea-hunt</code></td></tr>
     </tbody>
   </table></div>
   <div class="pre"><pre><span class="k">"combos"</span>: [

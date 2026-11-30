@@ -298,8 +298,12 @@ skillctl tools --run    # 直接執行（會跑第三方安裝程式）
 | `documents` | Anthropic document-skills（xlsx、docx、pptx、pdf） | domain | 1.0.0 | |
 | `ecc-core` | ECC 精選：coding-standards、security-review、git-workflow、search-first、api-design、e2e-testing、deep-research、architecture-decision-records、codebase-onboarding、context-budget、strategic-compact、skill-stocktake、agent-sort | core | 2.2.3 | 不在 starter |
 | `ecc-frontend` / `ecc-infra` / `ecc-python` / `ecc-content` | ECC 的前端、資料庫與部署、Python、內容社群 skill | domain | 2.2.3 | 其他語言複製 `ecc-python.json` 改 skills |
+| `ponytail` | [Ponytail](https://github.com/DietrichGebert/ponytail)（最少但能動的改動、`/ponytail-review`、`/ponytail-audit`） | domain | 5.3.3 | 常駐 hook；和 caveman 同屬 output-style，只開一個 |
+| `caveman` | [caveman](https://github.com/JuliusBrussee/caveman) 的精簡語氣 skill（`caveman`、`ultracave`、`megacave`） | domain | 5.1.0 | 只收 skill，不收 CLI／proxy |
+| `idea-hunt` | [idea-hunt](https://github.com/ANVEAI/idea-hunt-skill)（用證據找 AI 可取代、有人付錢的工作流程） | domain | 2.0.0 | 給 PM／業務；固定 commit |
 
 - **ECC 不再用 full profile**：組合包用 ECC 的選擇性安裝（`ecc-install --skills …`）只裝列出的 skill，不裝 hooks、agents、commands。和 superpowers 重疊的流程類（`tdd-workflow`、`verification-loop`、`plan`、`blueprint`、`prp-*`、`multi-*`、`orchestrate`、`continuous-learning`）刻意不收；`documentation-lookup` 和 Context7 同類也不收。盤點建議封存的產業類 skill 都沒有收。導入前請先移除本機 2026-04 用 full profile 裝的 ECC，否則同名 skill 會有兩份。
+- **ponytail／caveman／idea-hunt**（2026-11-30 加入，都是選用）：ponytail 是常駐 plugin，規定「改完補一個小測試」，和 superpowers 的 TDD（先寫測試）順序不同，要 TDD 的專案用 `/ponytail lite` 或只用 review／audit。caveman 只裝 skill：它的 CLI 會架 proxy 經手所有 API 流量、預設開使用統計，整個 repo 靜態掃描 100/100，所以 `scan` 只掃 `skills/caveman`（0/100）。ponytail 和 caveman 都改輸出風格，同時開會警告。idea-hunt 的 `allowed-tools` 含 Bash／Write，只找題目時可收窄；它叫用的 `last30days`、`office-hours` hub 沒收。
 - **superpowers** 已是 hub 必裝，固定 7.0.2。Codex 同時啟用兩份 superpowers、Claude 快取殘留 5.0.7，`skillctl versions` 和 `doctor` 都會列出來。
 - **沒有收的**：claude.ai 帳號層的 plugin 與 connector（engineering、design、figma、Notion…）不在 skill-hub 管理範圍；Codex 的 `ob-*`（Obsidian LLM Wiki）是你自建的 skill，在那個專案執行 `skillctl adopt` 送進 hub 即可。
 

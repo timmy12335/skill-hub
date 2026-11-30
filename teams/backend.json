@@ -41,6 +41,13 @@
       "items": {
         "plugin:cloudflare": "Wrangler 與 Workers 指引＋Cloudflare MCP"
       }
+    },
+    {
+      "name": "精簡改動與審查",
+      "for": "想讓 agent 只寫需要的程式、改完自己審一遍",
+      "items": {
+        "plugin:ponytail": "最少但能動的改動，附 /ponytail-review、/ponytail-audit（要 TDD 的專案用 /ponytail lite）"
+      }
     }
   ]
 }

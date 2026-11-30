@@ -54,6 +54,10 @@
       "impeccable",
       "ui-ux-pro-max",
       "frontend-design"
+    ],
+    "output-style": [
+      "ponytail",
+      "caveman"
     ]
   },
   "security": {
