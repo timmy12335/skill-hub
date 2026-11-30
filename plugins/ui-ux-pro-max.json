@@ -1,0 +1,32 @@
+{
+  "description": "UI/UX 設計資料庫：ui-ux-pro-max 內含風格、配色、字型搭配、圖表與各框架的設計規範，可本機搜尋。和 impeccable 功能重疊，一個專案選一個。",
+  "tier": "domain",
+  "agent_plugins": [
+    {
+      "id": "ui-ux-pro-max@ui-ux-pro-max-skill",
+      "version": "2.15.0",
+      "upstream": "github:nextlevelbuilder/ui-ux-pro-max-skill",
+      "license": "MIT",
+      "homepage": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "marketplace": {
+        "name": "ui-ux-pro-max-skill",
+        "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
+      },
+      "install": {
+        "codex": "npx -y skills@latest add nextlevelbuilder/ui-ux-pro-max-skill --agent codex --yes",
+        "cursor": "npx -y skills@latest add nextlevelbuilder/ui-ux-pro-max-skill --agent cursor --yes"
+      },
+      "overlaps": {
+        "impeccable@impeccable": "UI 設計指引、風格與審查"
+      },
+      "provides": [
+        "ui-ux-pro-max",
+        "banner-design",
+        "brand",
+        "design",
+        "slides",
+        "ui-styling"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "description": "ECC 資料庫與部署 skill：Postgres、資料庫遷移、ClickHouse、Docker、部署模式。",
+  "tier": "domain",
+  "tools": [
+    {
+      "id": "ecc-infra",
+      "package": "ecc",
+      "version": "2.2.3",
+      "upstream": "npm:ecc-universal",
+      "license": "MIT",
+      "homepage": "https://github.com/affaan-m/ECC",
+      "scan": "https://github.com/affaan-m/ECC/tree/v{version}/skills",
+      "check": null,
+      "install": {
+        "claude": "npx -y -p ecc-universal@{version} ecc-install --target claude-project --skills postgres-patterns,database-migrations,clickhouse-io,docker-patterns,deployment-patterns",
+        "codex": "npx -y -p ecc-universal@{version} ecc-install --target codex --skills postgres-patterns,database-migrations,clickhouse-io,docker-patterns,deployment-patterns",
+        "cursor": "npx -y -p ecc-universal@{version} ecc-install --target cursor --skills postgres-patterns,database-migrations,clickhouse-io,docker-patterns,deployment-patterns"
+      },
+      "skills": [
+        "postgres-patterns",
+        "database-migrations",
+        "clickhouse-io",
+        "docker-patterns",
+        "deployment-patterns"
+      ]
+    }
+  ]
+}

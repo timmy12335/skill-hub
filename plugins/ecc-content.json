@@ -1,0 +1,29 @@
+{
+  "description": "ECC 內容與社群 skill：寫文章、內容產製、跨平台發文、X API、品牌語氣、SEO。",
+  "tier": "domain",
+  "tools": [
+    {
+      "id": "ecc-content",
+      "package": "ecc",
+      "version": "2.2.3",
+      "upstream": "npm:ecc-universal",
+      "license": "MIT",
+      "homepage": "https://github.com/affaan-m/ECC",
+      "scan": "https://github.com/affaan-m/ECC/tree/v{version}/skills",
+      "check": null,
+      "install": {
+        "claude": "npx -y -p ecc-universal@{version} ecc-install --target claude-project --skills article-writing,content-engine,crosspost,x-api,brand-voice,seo",
+        "codex": "npx -y -p ecc-universal@{version} ecc-install --target codex --skills article-writing,content-engine,crosspost,x-api,brand-voice,seo",
+        "cursor": "npx -y -p ecc-universal@{version} ecc-install --target cursor --skills article-writing,content-engine,crosspost,x-api,brand-voice,seo"
+      },
+      "skills": [
+        "article-writing",
+        "content-engine",
+        "crosspost",
+        "x-api",
+        "brand-voice",
+        "seo"
+      ]
+    }
+  ]
+}

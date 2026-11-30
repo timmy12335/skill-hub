@@ -1,0 +1,22 @@
+{
+  "description": "Cloudflare 開發平台：Workers、Durable Objects、Agents SDK、Wrangler 的指引 skill，加上 Cloudflare MCP server。只給部署在 Cloudflare 的專案。",
+  "tier": "domain",
+  "agent_plugins": [
+    {
+      "id": "cloudflare@cloudflare",
+      "version": "1.0.4",
+      "upstream": "github:cloudflare/skills",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/cloudflare/skills",
+      "marketplace": {
+        "name": "cloudflare",
+        "repo": "cloudflare/skills"
+      },
+      "install": {
+        "cursor": "npx -y skills@latest add cloudflare/skills --agent cursor --yes",
+        "codex": "npx -y skills@latest add cloudflare/skills --agent codex --yes"
+      },
+      "warning": "會帶入 Cloudflare MCP server，需要登入 Cloudflare 帳號。"
+    }
+  ]
+}

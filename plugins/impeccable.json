@@ -1,0 +1,27 @@
+{
+  "description": "前端設計品質：impeccable 提供 1 個 skill（24 個子指令，如 /impeccable polish、audit、critique）與設計反模式檢查。和 ui-ux-pro-max 功能重疊，一個專案選一個。",
+  "tier": "domain",
+  "agent_plugins": [
+    {
+      "id": "impeccable@impeccable",
+      "version": "4.12.0",
+      "upstream": "github:pbakaus/impeccable",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/pbakaus/impeccable",
+      "marketplace": {
+        "name": "impeccable",
+        "repo": "pbakaus/impeccable"
+      },
+      "install": {
+        "codex": "npx -y skills@latest add pbakaus/impeccable --agent codex --yes",
+        "cursor": "npx -y skills@latest add pbakaus/impeccable --agent cursor --yes"
+      },
+      "overlaps": {
+        "ui-ux-pro-max@ui-ux-pro-max-skill": "UI 設計指引、風格與審查"
+      },
+      "provides": [
+        "impeccable"
+      ]
+    }
+  ]
+}

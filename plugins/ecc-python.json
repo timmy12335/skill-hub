@@ -1,0 +1,26 @@
+{
+  "description": "ECC Python skill：Python 寫法、測試、Django。其他語言照這個檔案複製一份改 skills 即可（如 golang-patterns、rust-patterns、kotlin-patterns、springboot-patterns、laravel-patterns、nestjs-patterns、nuxt4-patterns）。",
+  "tier": "domain",
+  "tools": [
+    {
+      "id": "ecc-python",
+      "package": "ecc",
+      "version": "2.2.3",
+      "upstream": "npm:ecc-universal",
+      "license": "MIT",
+      "homepage": "https://github.com/affaan-m/ECC",
+      "scan": "https://github.com/affaan-m/ECC/tree/v{version}/skills",
+      "check": null,
+      "install": {
+        "claude": "npx -y -p ecc-universal@{version} ecc-install --target claude-project --skills python-patterns,python-testing,django-patterns",
+        "codex": "npx -y -p ecc-universal@{version} ecc-install --target codex --skills python-patterns,python-testing,django-patterns",
+        "cursor": "npx -y -p ecc-universal@{version} ecc-install --target cursor --skills python-patterns,python-testing,django-patterns"
+      },
+      "skills": [
+        "python-patterns",
+        "python-testing",
+        "django-patterns"
+      ]
+    }
+  ]
+}

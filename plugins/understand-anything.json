@@ -1,0 +1,28 @@
+{
+  "description": "用 LLM 分析程式庫，產生互動式知識圖譜、導覽與深入說明（/understand）。和 graphify、GitNexus 同屬 code-graph 類，一個專案只開一個。",
+  "tier": "domain",
+  "agent_plugins": [
+    {
+      "id": "understand-anything@understand-anything",
+      "version": "2.9.8",
+      "upstream": "github:Egonex-AI/Understand-Anything",
+      "license": "MIT",
+      "homepage": "https://github.com/Egonex-AI/Understand-Anything",
+      "marketplace": {
+        "name": "understand-anything",
+        "repo": "Egonex-AI/Understand-Anything"
+      },
+      "warning": "和 starter 帶入的 graphify 同類，選這個組合包的專案請在 .skillhub.json 移除 starter 改列需要的組合包，或接受 doctor 的重疊警告。",
+      "provides": [
+        "understand",
+        "understand-chat",
+        "understand-dashboard",
+        "understand-diff",
+        "understand-domain",
+        "understand-explain",
+        "understand-knowledge",
+        "understand-onboard"
+      ]
+    }
+  ]
+}

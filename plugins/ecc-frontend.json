@@ -1,0 +1,27 @@
+{
+  "description": "ECC 前端 skill：前端模式、設計系統、Liquid Glass 風格、無障礙。",
+  "tier": "domain",
+  "tools": [
+    {
+      "id": "ecc-frontend",
+      "package": "ecc",
+      "version": "2.2.3",
+      "upstream": "npm:ecc-universal",
+      "license": "MIT",
+      "homepage": "https://github.com/affaan-m/ECC",
+      "scan": "https://github.com/affaan-m/ECC/tree/v{version}/skills",
+      "check": null,
+      "install": {
+        "claude": "npx -y -p ecc-universal@{version} ecc-install --target claude-project --skills frontend-patterns,design-system,liquid-glass-design,accessibility",
+        "codex": "npx -y -p ecc-universal@{version} ecc-install --target codex --skills frontend-patterns,design-system,liquid-glass-design,accessibility",
+        "cursor": "npx -y -p ecc-universal@{version} ecc-install --target cursor --skills frontend-patterns,design-system,liquid-glass-design,accessibility"
+      },
+      "skills": [
+        "frontend-patterns",
+        "design-system",
+        "liquid-glass-design",
+        "accessibility"
+      ]
+    }
+  ]
+}
