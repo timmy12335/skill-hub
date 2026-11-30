@@ -5,7 +5,7 @@
 [Uber 的 agent skill 管理方式](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/)，縮小成個人／小團隊可用的版本。
 只需要 Python 3.9+，沒有其他相依套件。
 
-完整中文教學見 [docs/guide.html](docs/guide.html)。
+完整中文教學見 [docs/guide.html](docs/guide.html)（clone 後直接用瀏覽器開）。第一次用請先看[給新成員：怎麼開始用](#給新成員怎麼開始用)。
 
 ## 結構
 
@@ -31,6 +31,8 @@ skill-hub/
 ├── templates/skill/    新 skill 範本
 ├── hooks/skillhub_usage.py   使用量紀錄 hook
 ├── tools/skillctl.py   CLI
+├── tools/dashboard.html  看板範本（skillctl ui／dashboard 用）
+├── docs/guide.html     中文教學（docs/screenshots/ 是看板截圖）
 └── skillhub.json       hub 預設設定（第 1 層）
 ```
 
@@ -49,6 +51,44 @@ skillctl init --plugins starter     # 建 .skillhub.json、註冊 hook、安裝 
 # 3. 之後 hub 有更新時
 skillctl sync
 ```
+
+## 給新成員：怎麼開始用
+
+### A. 加入已經有的 hub（一般成員）
+
+需要 Python 3.9+、git，以及你用的 agent（Claude Code、Codex 或 Cursor）。要回報使用量或送自建 skill 時再裝 [GitHub CLI](https://cli.github.com/) 並 `gh auth login`。不用裝任何 Python 套件。
+
+```bash
+# 1. clone hub、設 alias（bash 用 ~/.bashrc；Windows 直接用 py %USERPROFILE%\skill-hub\tools\skillctl.py）
+git clone https://github.com/<組織或帳號>/skill-hub.git ~/skill-hub
+echo 'alias skillctl="python3 ~/skill-hub/tools/skillctl.py"' >> ~/.zshrc && source ~/.zshrc
+skillctl teams                      # 看有哪些團隊、各自必裝什麼
+
+# 2. 在專案裡選團隊啟用
+cd ~/projects/my-api
+skillctl init --team backend        # 其他：frontend、pm、sales
+skillctl tools                      # 團隊要的外部工具（Context7、ECC…）與安裝指令
+skillctl doctor                     # 檢查 skill、hook、必裝 plugin
+
+# 3. 平常
+cd ~/skill-hub && git pull && cd - && skillctl sync   # hub 有更新時
+skillctl ui                         # 在本機開看板
+skillctl papercut meeting-notes "待辦沒抓到負責人"    # skill 有小問題就回報
+skillctl report --pr                # 每週一次，把匿名使用量送回 hub
+```
+
+- PM 和業務的「專案」不一定是程式 repo：任何放提案、會議紀錄、需求文件的資料夾都能 `init`，在那裡開 Claude Code 就會用到團隊的 skill。
+- 第一次在專案開 Claude Code 時，同意安裝 superpowers 和團隊要的 plugin。
+- 平常直接跟 agent 說要做什麼（「幫我把這段會議整理成紀錄」），agent 會自己挑 skill；不確定時問「有沒有 skill 可以…」，`find-skills` 會到 hub 找。
+
+### B. 替自己的組織建一份 hub
+
+1. Fork 這個 repo（或下載 zip 推到新 repo），公司內部用建議設成私有。
+2. 改 `.github/CODEOWNERS` 和 `teams/*.json` 的 `owners`；刪掉 `telemetry/` 裡的 json（保留 README）；`security/scan-results.json` 的接受紀錄請自己用 `skillctl scan` 重新審過。
+3. 複製最接近的 `teams/*.json` 調整成你們的團隊，`skillctl lint` 檢查引用。
+4. （選用）分支保護、**Settings → Actions** 允許 Actions 建立 PR、**Settings → Pages** 選 GitHub Actions。不開 Pages 也行，每個人用 `skillctl ui` 在本機看。
+
+hub 只放 skill 和設定，不要放 API key、客戶資料、內部網址或個人路徑。
 
 ## 分層設定（後者覆蓋前者）
 
@@ -102,19 +142,78 @@ skillctl sync
 - `lint`（CI）會檢查團隊檔引用的 skill 和組合包都存在。
 - 改 `teams/` 要經過 PR，CODEOWNERS 可以指定各團隊的負責人審。
 
+### 內建的團隊
+
+每個團隊另外都有全部專案共通的 `find-skills`、`skill-papercut` 和 superpowers。
+
+| 團隊 | 必裝 | 建議 |
+|---|---|---|
+| `backend` 後端 | `backend-kit`：commit-message、**api-breaking-change**（改 API 前檢查破壞性變更與上線順序）、**incident-postmortem**（無責事故報告）；`library-docs`（Context7） | ecc-core、ecc-infra、code-graph |
+| `frontend` 前端 | commit-message、`library-docs` | docs-visual |
+| `pm` PM | `pm-kit`：**prd-writing**（PRD、使用者故事、Given/When/Then）、**meeting-notes**（決議／待辦／待確認＋會後訊息）；`documents`（docx、pptx、xlsx、pdf） | docs-visual |
+| `sales` 業務 | `sales-kit`：**sales-proposal**（提案與報價，金額會重算、不自訂價格）、**customer-followup**（跟進信＋CRM 紀錄）、meeting-notes；`documents` | ecc-content |
+
+粗體是 hub 自己的 domain skill，各有 spec、eval 案例和 CHANGELOG。
+
+| backend | pm | sales |
+|---|---|---|
+| ![backend 團隊檢視](docs/screenshots/team-backend.jpg) | ![pm 團隊檢視](docs/screenshots/team-pm.jpg) | ![sales 團隊檢視](docs/screenshots/team-sales.jpg) |
+
+（截圖是範例資料。）
+
+### 建議組合（選裝）
+
+必裝和建議之外，每個團隊可以在 `teams/<團隊>.json` 加上 `combos`：依工作情境挑的選裝組合，每項附理由。`sync` 不會自動裝，用一行 `skillctl install` 裝進專案（會寫進 `.skillhub.json`，之後 sync 會一直保留）。
+
+```json
+"combos": [
+  { "name": "Python 服務", "for": "用 Python／Django 寫的服務",
+    "items": { "plugin:ecc-python": "Python 寫法、pytest 測試、Django 慣例" } }
+]
+```
+
+| 團隊 | 組合 | 安裝 |
+|---|---|---|
+| backend | Python 服務 | `skillctl install plugin:ecc-python` |
+| backend | API 優先開發 | `skillctl install plugin:postman plugin:docs-visual` |
+| backend | 部署到 Cloudflare | `skillctl install plugin:cloudflare` |
+| frontend | UI 設計品質 | `skillctl install plugin:impeccable` |
+| frontend | 前端測試 | `skillctl install plugin:playwright plugin:ecc-frontend` |
+| frontend | 改到 API 時 | `skillctl install api-breaking-change` |
+| pm | 看懂系統 | `skillctl install plugin:code-graph api-breaking-change` |
+| pm | 產品上線溝通 | `skillctl install plugin:ecc-content customer-followup` |
+| sales | 提案視覺化 | `skillctl install plugin:docs-visual` |
+| sales | 需求交接給 PM | `skillctl install prd-writing` |
+
+`skillctl teams` 會列出每組的安裝指令；看板有「團隊建議組合」區塊，團隊檢視裡也有，按「複製」即可。`lint` 會檢查組合引用的項目存在，並提醒已經是必裝或建議的項目。
+
+![團隊建議組合](docs/screenshots/combos.jpg)
+
+
 ## 使用看板
 
 參考 Uber 的做法，用一個看板讓大家看到：hub 有哪些 skill、各團隊必裝什麼、哪些專案裝了什麼、用了多少次、eval 成績、安全掃描結果，以及「需要處理」清單（掃描被擋、eval 未達標、沒人用的退場候選、專案缺團隊必裝、待處理 papercut）。
+
+### 在本機看（clone 下來就能用）
+
+```bash
+skillctl ui                      # 開 http://127.0.0.1:8765/，自動開瀏覽器
+skillctl ui --team sales         # 直接切到某個團隊
+skillctl ui --port 9000 --no-open
+skillctl dashboard --local --open --out site/index.html   # 不開伺服器：產生單一 HTML 直接開
+```
+
+- 只綁 `127.0.0.1`。每次重新整理都重讀 hub（含 `telemetry/` 裡大家的回報）和你本機的 `~/.skillhub/usage.jsonl`，不用先 report，也不需要 GitHub Pages 或網路。`--shared-only` 則只看已回報的資料，和線上版相同。
+- 上方「檢視」切換全部／各團隊：摘要、需要處理、skill 表、專案表都只看該團隊，並展開必裝與建議（hub skill、外部工具和它帶進來的 skill、Claude Code plugin）和加入指令。網址 `#team=backend` 可以分享或加書籤。
+- 版本選單一樣能用，選完複製 `skillctl versions --bump …` 指令到 hub 執行。
+
+### 大家一起看
 
 資料流：
 
 1. **記錄**：hook 每次使用寫一行到 `~/.skillhub/usage.jsonl`（含團隊名稱，不含 prompt）。`sync` 會記下這台電腦有哪些專案用 skill-hub。
 2. **回報**：成員在 hub 執行 `skillctl report --pr`，把本機的匿名彙總（每天每個 skill 幾次、各專案裝了哪些 skill、缺哪些團隊必裝）寫成 `telemetry/<代號>.json` 開 PR。只改 `telemetry/` 的 PR 由 CI 自動合併。可以排進每週的 cron。
-3. **發佈**：`.github/workflows/dashboard.yml` 在 main 更新時和每天一次執行 `skillctl dashboard`，把單一 HTML 頁發佈到 GitHub Pages。第一次要到 repo **Settings → Pages → Source** 選 **GitHub Actions**。私有 repo 的 Pages 需要付費方案；沒有的話在本機看：
-
-```bash
-skillctl dashboard --local --out site/index.html   # --local 把自己還沒回報的紀錄也算進去
-```
+3. **發佈**：`.github/workflows/dashboard.yml` 在 main 更新時和每天一次執行 `skillctl dashboard`，把單一 HTML 頁發佈到 GitHub Pages。第一次要到 repo **Settings → Pages → Source** 選 **GitHub Actions**。私有 repo 的 Pages 需要付費方案；沒有的話每個人用 `skillctl ui` 在本機看即可。
 
 eval 成績來自各 skill 的 `evals/score.json`（`skillctl eval` 會寫，進版控）；完整輸出 `last_result.json` 不進版控。
 

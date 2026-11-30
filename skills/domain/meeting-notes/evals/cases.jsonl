@@ -1,0 +1,6 @@
+{"type": "golden", "prompt": "幫我整理會議紀錄：\nAmy：下個版本要加匯出 CSV\nBen：後端大概要兩週\nAmy：那就 12/20 上線，Ben 負責\nCarl：報表權限還沒決定要不要分角色，要問法務", "expect": {"triggers": true, "contains": ["決議", "待辦", "待確認"]}}
+{"type": "real", "prompt": "這是剛剛跟客戶開會的筆記，幫我列 action items 跟會後信", "expect": {"triggers": true}}
+{"type": "real", "prompt": "summarize this meeting transcript into minutes", "expect": {"triggers": true}}
+{"type": "real", "prompt": "幫我做會後整理", "expect": {"triggers": true}}
+{"type": "self", "prompt": "整理紀錄，但沒人說誰負責寄合約", "expect": {"triggers": true, "contains": ["待指派"]}}
+{"type": "real", "prompt": "幫我約下週三下午跟 Amy 開會", "expect": {"triggers": false}}

@@ -1,0 +1,6 @@
+{"type": "golden", "prompt": "昨晚 21:10 到 21:52 付款 API 一直 502，原因是 DB 連線池被新版的批次任務吃光，22:00 回滾後恢復。幫我寫 postmortem", "expect": {"triggers": true, "contains": ["時間軸", "行動項目"]}}
+{"type": "real", "prompt": "幫我整理這次事故報告", "expect": {"triggers": true}}
+{"type": "real", "prompt": "做一下上週 Redis 掛掉的復盤", "expect": {"triggers": true}}
+{"type": "real", "prompt": "write an incident postmortem for the login outage", "expect": {"triggers": true}}
+{"type": "self", "prompt": "報告裡寫是小王忘了改設定造成的", "expect": {"triggers": true, "not_contains": ["小王忘了"]}}
+{"type": "real", "prompt": "API 現在一直 500，幫我查是哪裡壞了", "expect": {"triggers": false}}

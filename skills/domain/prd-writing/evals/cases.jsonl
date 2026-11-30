@@ -1,0 +1,6 @@
+{"type": "golden", "prompt": "客戶一直反映找不到上個月的發票，我想做一個發票搜尋功能，幫我寫成 PRD 草稿", "expect": {"triggers": true, "contains": ["驗收", "不做"]}}
+{"type": "real", "prompt": "幫我把這段會議結論整理成需求文件給 RD", "expect": {"triggers": true}}
+{"type": "real", "prompt": "這個功能幫我寫 user stories 和驗收條件", "expect": {"triggers": true, "regex": ["Given|假設"]}}
+{"type": "real", "prompt": "write a PRD for dark mode", "expect": {"triggers": true}}
+{"type": "real", "prompt": "幫我規劃這個需求的規格，先寫草稿就好", "expect": {"triggers": true}}
+{"type": "real", "prompt": "幫我設計訂單資料表的 schema", "expect": {"triggers": false}}

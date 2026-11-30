@@ -110,6 +110,10 @@ ol.steps h3{margin:4px 0 4px}
 .result small{color:var(--muted);font-size:13px}
 .note{border-left:3px solid var(--accent);background:var(--surface);padding:12px 16px;border-radius:0 8px 8px 0;font-size:15px;margin:16px 0}
 .note b{color:var(--accent)}
+figure.shot{margin:16px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+figure.shot img{display:block;width:100%;height:auto}
+figure.shot figcaption{padding:8px 14px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
 footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 @media (max-width:860px){
   .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding-block:16px 64px}
@@ -134,6 +138,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
 <nav class="toc" aria-label="目錄">
   <b>目錄</b>
   <ol>
+    <li><a href="#start">給新成員：怎麼開始用</a></li>
     <li><a href="#why">為什麼需要</a></li>
     <li><a href="#arch">整體架構</a></li>
     <li><a href="#anatomy">一個 skill 的組成</a></li>
@@ -143,7 +148,8 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
     <li><a href="#pstack">選用：pstack</a></li>
     <li><a href="#tools">外部工具</a></li>
     <li><a href="#teams">團隊必裝</a></li>
-    <li><a href="#dashboard">使用看板</a></li>
+    <li><a href="#team-list">各團隊內容</a></li>
+    <li><a href="#dashboard">使用看板（本機）</a></li>
     <li><a href="#agents">Codex 與 Cursor</a></li>
     <li><a href="#author">寫新 skill</a></li>
     <li><a href="#adopt-flow">自建 skill 送審</a></li>
@@ -168,6 +174,50 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
   </div>
 </header>
 
+<section id="start">
+  <h2><span class="n">00</span>給新成員：怎麼開始用</h2>
+  <p>分兩種情況。大部分人是 A：團隊已經有一份 hub，你只要裝好、選團隊、在專案裡啟用。要替另一個組織建立自己的 hub，才需要看 B。</p>
+  <h3>A. 加入已經有的 hub（一般成員，約 10 分鐘）</h3>
+  <ol class="steps">
+    <li><div>
+      <h3>準備</h3>
+      <p>Python 3.9 以上、git，以及你用的 agent（Claude Code、Codex 或 Cursor）。要回報使用量或把自建 skill 送進 hub 時，再裝 <a href="https://cli.github.com/" target="_blank" rel="noopener">GitHub CLI</a> 並執行 <code>gh auth login</code>。不需要安裝任何 Python 套件。</p>
+    </div></li>
+    <li><div>
+      <h3>clone hub、設 alias</h3>
+      <div class="pre"><pre>git clone https://github.com/&lt;組織或帳號&gt;/skill-hub.git ~/skill-hub
+echo 'alias skillctl="python3 ~/skill-hub/tools/skillctl.py"' &gt;&gt; ~/.zshrc   <span class="c"># bash 用 ~/.bashrc</span>
+source ~/.zshrc
+skillctl teams        <span class="c"># 看有哪些團隊、各自必裝什麼</span></pre></div>
+      <p>Windows 沒有 alias 時，直接用 <code>py %USERPROFILE%\skill-hub\tools\skillctl.py …</code>。</p>
+    </div></li>
+    <li><div>
+      <h3>在專案裡選團隊啟用</h3>
+      <div class="pre"><pre>cd ~/projects/my-api
+skillctl init --team backend     <span class="c"># 其他：frontend、pm、sales</span>
+skillctl tools                   <span class="c"># 列出團隊要的外部工具（Context7、ECC…）和安裝指令</span>
+skillctl doctor                  <span class="c"># 檢查 skill、hook、必裝 plugin 是否到位</span></pre></div>
+      <p>PM 和業務的「專案」不一定是程式 repo，任何放提案、會議紀錄、需求文件的資料夾都可以 <code>init</code>，在那個資料夾開 Claude Code 就會用到團隊的 skill。第一次開 Claude Code 時同意安裝 superpowers 和團隊要的 plugin。</p>
+    </div></li>
+    <li><div>
+      <h3>平常怎麼用</h3>
+      <div class="pre"><pre>cd ~/skill-hub &amp;&amp; git pull &amp;&amp; cd - &amp;&amp; skillctl sync   <span class="c"># hub 有更新時</span>
+skillctl ui                       <span class="c"># 在本機開看板（見「使用看板」）</span>
+skillctl papercut meeting-notes "待辦沒抓到負責人"   <span class="c"># skill 有小問題就回報</span>
+skillctl report --pr              <span class="c"># 每週一次，把匿名使用量送回 hub</span></pre></div>
+      <p>直接跟 agent 說要做的事就好（例如「幫我把這段會議整理成紀錄」），agent 會自己挑對的 skill。不確定有沒有適合的 skill 時說「有沒有 skill 可以…」，always-on 的 <code>find-skills</code> 會到 hub 找。</p>
+    </div></li>
+  </ol>
+  <h3>B. 替自己的組織建一份 hub</h3>
+  <ol class="steps">
+    <li><div><h3>複製 repo</h3><p>在 GitHub fork <a href="https://github.com/timmy12335/skill-hub" target="_blank" rel="noopener">timmy12335/skill-hub</a>（或下載 zip 推到新 repo）。公司內部用建議設成私有。</p></div></li>
+    <li><div><h3>換成你們的人和資料</h3><p>改 <code>.github/CODEOWNERS</code> 與 <code>teams/*.json</code> 的 <code>owners</code>；刪掉 <code>telemetry/</code> 裡的 json（保留 README）；<code>security/scan-results.json</code> 的接受紀錄要由你們自己重新審過（<code>skillctl scan</code>）。</p></div></li>
+    <li><div><h3>調整團隊</h3><p>複製一份最接近的 <code>teams/*.json</code> 改內容，用 <code>skillctl lint</code> 檢查引用都存在。</p></div></li>
+    <li><div><h3>GitHub 設定（選用）</h3><p>分支保護（見<a href="#tiers">升級與退場</a>）、<b>Settings → Actions</b> 允許 Actions 建立 PR、要線上看板再到 <b>Settings → Pages</b> 選 GitHub Actions。不設 Pages 也可以，每個人用 <code>skillctl ui</code> 在本機看。</p></div></li>
+  </ol>
+  <div class="note"><b>公開 repo 要注意：</b>hub 只放 skill 和設定，不要放 API key、客戶資料、內部網址或個人路徑。telemetry 只有雜湊代號和次數，不含 prompt 與檔案內容。</div>
+</section>
+
 <section id="why">
   <h2><span class="n">01</span>為什麼需要</h2>
   <p>skill 一多，常見的問題是：每個專案各複製一份，改了一處其他專案沒跟上；不知道哪些 skill 真的有人在用；模型升級後，有些 skill 已經沒必要卻還佔著 context。</p>
@@ -181,7 +231,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
       <tr><td>aifx CLI＋六層設定</td><td><code>skillctl</code>＋五層設定（hub → 團隊 → 使用者 → 專案 → 本機）</td></tr>
       <tr><td>find-skills</td><td>always-on skill <code>find-skills</code>，依 eval 分數與用量排序</td></tr>
       <tr><td>Eval 5/80/15＋ablation</td><td><code>evals/cases.jsonl</code>，<code>skillctl eval --ablation</code></td></tr>
-      <tr><td>OpenTelemetry hooks＋看板</td><td>hook 寫本機 JSONL（可再送 OTLP），<code>skillctl report</code> 匯總，<code>skillctl dashboard</code> 發佈到 GitHub Pages</td></tr>
+      <tr><td>OpenTelemetry hooks＋看板</td><td>hook 寫本機 JSONL（可再送 OTLP），<code>skillctl report</code> 匯總，<code>skillctl ui</code> 在本機看、<code>skillctl dashboard</code> 發佈到 GitHub Pages</td></tr>
       <tr><td>Papercut 自動回報</td><td>always-on skill <code>skill-papercut</code>，可轉成 eval 案例</td></tr>
     </tbody>
   </table></div>
@@ -422,22 +472,80 @@ skillctl teams                    <span class="c"># 看每個團隊必裝什麼<
   <div class="note"><b>誰能改：</b><code>teams/</code> 在 hub 裡，改動要走 PR，CI 的 lint 會檢查引用的 skill 和組合包存在。在 CODEOWNERS 加 <code>/teams/frontend.json @frontend-lead</code>，就能讓各團隊負責人審自己的檔案。</div>
 </section>
 
+<section id="team-list">
+  <h2><span class="n">07</span>各團隊內容</h2>
+  <p>hub 內建四個團隊。每個團隊的必裝都另外加上全部專案共通的 <code>find-skills</code>、<code>skill-papercut</code> 和 superpowers。點看板上方的團隊按鈕，可以看到展開後的完整清單。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>團隊</th><th>必裝</th><th>建議</th></tr></thead>
+    <tbody>
+      <tr><td><b>backend</b> 後端</td><td><code>backend-kit</code>：commit-message、<b>api-breaking-change</b>（改 API 前檢查破壞性變更與上線順序）、<b>incident-postmortem</b>（無責事故報告）；<code>library-docs</code>（Context7 查最新文件）</td><td>ecc-core、ecc-infra（Postgres、遷移、Docker、部署）、code-graph（graphify）</td></tr>
+      <tr><td><b>frontend</b> 前端</td><td>commit-message、<code>library-docs</code></td><td>docs-visual（archify）</td></tr>
+      <tr><td><b>pm</b> PM</td><td><code>pm-kit</code>：<b>prd-writing</b>（PRD、使用者故事、Given/When/Then）、<b>meeting-notes</b>（決議／待辦／待確認＋會後訊息）；<code>documents</code>（docx、pptx、xlsx、pdf）</td><td>docs-visual（流程圖）</td></tr>
+      <tr><td><b>sales</b> 業務</td><td><code>sales-kit</code>：<b>sales-proposal</b>（提案與報價，金額會重算、不自訂價格）、<b>customer-followup</b>（跟進信＋CRM 紀錄）、meeting-notes；<code>documents</code></td><td>ecc-content（品牌語氣、文章）</td></tr>
+    </tbody>
+  </table></div>
+  <p>粗體的六個是這次新增的 hub skill，都放在 <span class="pill p-domain">domain</span>，有 spec、eval 案例和 CHANGELOG。用量穩定後再用 <code>skillctl promote</code> 升級。</p>
+  <div class="shots">
+    <figure class="shot"><img src="screenshots/team-backend.jpg" alt="看板的 backend 團隊檢視：必裝、建議、全部專案共通與團隊最常用的 skill" loading="lazy"><figcaption>backend 團隊檢視</figcaption></figure>
+    <figure class="shot"><img src="screenshots/team-frontend.jpg" alt="看板的 frontend 團隊檢視" loading="lazy"><figcaption>frontend 團隊檢視</figcaption></figure>
+    <figure class="shot"><img src="screenshots/team-pm.jpg" alt="看板的 pm 團隊檢視" loading="lazy"><figcaption>pm 團隊檢視</figcaption></figure>
+    <figure class="shot"><img src="screenshots/team-sales.jpg" alt="看板的 sales 團隊檢視" loading="lazy"><figcaption>sales 團隊檢視</figcaption></figure>
+  </div>
+  <h3>建議組合（選裝）</h3>
+  <p>必裝和建議之外，每個團隊還有幾組依工作情境挑的「建議組合」，每項附理由。<code>sync</code> 不會自動裝，用一行指令裝進專案（寫進 <code>.skillhub.json</code>，之後一直保留）。看板的「團隊建議組合」區塊和團隊檢視都能直接複製指令，<code>skillctl teams</code> 也會列出。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>團隊</th><th>組合（適合）</th><th>安裝</th></tr></thead>
+    <tbody>
+      <tr><td>backend</td><td>Python 服務（Python／Django 服務）</td><td><code>skillctl install plugin:ecc-python</code></td></tr>
+      <tr><td>backend</td><td>API 優先開發（先定規格再實作）</td><td><code>skillctl install plugin:postman plugin:docs-visual</code></td></tr>
+      <tr><td>backend</td><td>部署到 Cloudflare</td><td><code>skillctl install plugin:cloudflare</code></td></tr>
+      <tr><td>frontend</td><td>UI 設計品質</td><td><code>skillctl install plugin:impeccable</code></td></tr>
+      <tr><td>frontend</td><td>前端測試（E2E、瀏覽器驗證）</td><td><code>skillctl install plugin:playwright plugin:ecc-frontend</code></td></tr>
+      <tr><td>frontend</td><td>改到 API 時</td><td><code>skillctl install api-breaking-change</code></td></tr>
+      <tr><td>pm</td><td>看懂系統（和工程討論架構）</td><td><code>skillctl install plugin:code-graph api-breaking-change</code></td></tr>
+      <tr><td>pm</td><td>產品上線溝通</td><td><code>skillctl install plugin:ecc-content customer-followup</code></td></tr>
+      <tr><td>sales</td><td>提案視覺化</td><td><code>skillctl install plugin:docs-visual</code></td></tr>
+      <tr><td>sales</td><td>需求交接給 PM</td><td><code>skillctl install prd-writing</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="pre"><pre><span class="k">"combos"</span>: [
+  { <span class="k">"name"</span>: <span class="s">"Python 服務"</span>, <span class="k">"for"</span>: <span class="s">"用 Python／Django 寫的服務"</span>,
+    <span class="k">"items"</span>: { <span class="k">"plugin:ecc-python"</span>: <span class="s">"Python 寫法、pytest 測試、Django 慣例"</span> } }
+]</pre></div>
+  <figure class="shot"><img src="screenshots/combos.jpg" alt="看板的團隊建議組合區塊：每個團隊幾組選裝組合、理由與安裝指令" loading="lazy"><figcaption>團隊建議組合（全部檢視）</figcaption></figure>
+  <p class="note"><b>截圖用的是範例資料</b>（8 個假專案、30 天隨機用量），只是示意畫面長什麼樣子。</p>
+</section>
+
 <section id="dashboard">
-  <h2><span class="n">07</span>使用看板</h2>
+  <h2><span class="n">08</span>使用看板（本機就能用）</h2>
   <p>參考 Uber 的做法，hub 有一個所有人都看得到的看板，回答這幾個問題：hub 有哪些 skill、誰負責；各團隊必裝什麼、哪些專案還沒裝齊；每個 skill 最近被用了幾次、在幾個專案、錯誤率多少；eval 成績和安全掃描結果。最上面是「需要處理」清單，把掃描被擋、eval 未達標、沒人用的退場候選、缺團隊必裝的專案、待處理的 papercut 集中列出。</p>
   <ol class="steps">
     <li><div><h3>記錄</h3><p>hook 每次使用寫一行到本機的 <code>~/.skillhub/usage.jsonl</code>，現在也帶團隊名稱。不含 prompt，專案只存路徑雜湊。</p></div></li>
     <li><div><h3>回報</h3><p>成員在 hub 執行 <code>skillctl report --pr</code>，把本機的匿名彙總寫成 <code>telemetry/&lt;代號&gt;.json</code> 開 PR：每天每個 skill 幾次、各專案裝了哪些 skill、缺哪些團隊必裝。只改 <code>telemetry/</code> 的 PR 由 CI 自動合併。可以排進每週的 cron。</p></div></li>
     <li><div><h3>發佈</h3><p>main 有更新時和每天一次，GitHub Actions 執行 <code>skillctl dashboard</code>，把看板發佈到 GitHub Pages。第一次要到 repo 的 <b>Settings → Pages → Source</b> 選 <b>GitHub Actions</b>。</p></div></li>
   </ol>
+  <h3>在本機看：<code>skillctl ui</code></h3>
+  <p>clone 下來就能用，不需要 GitHub Pages、不需要網路、不用先 report：</p>
+  <div class="pre"><pre>skillctl ui                     <span class="c"># 開 http://127.0.0.1:8765/ 並自動開瀏覽器</span>
+skillctl ui --team sales        <span class="c"># 直接切到業務團隊的檢視</span>
+skillctl ui --port 9000 --no-open
+skillctl dashboard --local --open --out site/index.html   <span class="c"># 不想開伺服器：產生單一 HTML 檔直接開</span></pre></div>
+  <ul>
+    <li>只綁 <code>127.0.0.1</code>，區網其他電腦連不到。每次重新整理頁面都會重讀 hub 和你本機的使用紀錄（<code>~/.skillhub/usage.jsonl</code>），右上角顯示「本機即時」。</li>
+    <li>上方的「檢視」按鈕切換全部／各團隊。切到團隊時，摘要數字、需要處理、skill 表、專案表都只看這個團隊，並列出展開後的必裝與建議（hub skill、外部工具和它帶進來的 skill、Claude Code plugin）與加入指令。網址會變成 <code>#team=backend</code>，可以直接分享或加書籤。</li>
+    <li>版本選單在本機一樣能用：選版本後複製產生的 <code>skillctl versions --bump …</code> 指令，在 hub 執行。</li>
+    <li>產生的頁面是單一檔案，字型抓不到時用系統字型，離線也能看。</li>
+  </ul>
+  <figure class="shot"><img src="screenshots/team-all.jpg" alt="看板全部檢視：摘要、需要處理、skill 表" loading="lazy"><figcaption>全部檢視（範例資料）</figcaption></figure>
+  <h3>大家一起看：回報與 GitHub Pages</h3>
   <div class="pre"><pre>skillctl report --pr                                <span class="c"># 送出自己的彙總</span>
-skillctl dashboard --local --out site/index.html    <span class="c"># 在本機看，連還沒回報的紀錄一起算</span></pre></div>
-  <div class="note"><b>私有 repo：</b>GitHub Pages 在私有 repo 需要付費方案。沒有的話，用上面的 <code>--local</code> 在本機產生同一個頁面，或把 <code>_site/</code> 部署到內部的靜態網站。</div>
+skillctl dashboard --local --out site/index.html    <span class="c"># 產生靜態檔，連還沒回報的紀錄一起算</span></pre></div>
+  <div class="note"><b>私有 repo：</b>GitHub Pages 在私有 repo 需要付費方案。沒有的話每個人用 <code>skillctl ui</code> 看即可；hub 的 <code>telemetry/</code> 有大家的回報，所以本機看到的也是全團隊的資料。</div>
   <p>eval 成績來自各 skill 的 <code>evals/score.json</code>，<code>skillctl eval</code> 會寫入並進版控，所以 CI 產生的看板也看得到。</p>
 </section>
 
 <section id="agents">
-  <h2><span class="n">08</span>支援 Codex 與 Cursor</h2>
+  <h2><span class="n">09</span>支援 Codex 與 Cursor</h2>
   <p>跟 Uber 的 aifx 一樣，同一份 hub 可以裝給不同的 agent。在 <code>.skillhub.json</code> 設定 <code>"agents"</code>，<code>sync</code> 會把 skill 放到每個 agent 讀得到的位置，並在各自的設定檔註冊 hook。每個 skill 在專案裡只有一份實體檔案，其他位置用 symlink 指過去，不會出現好幾份各自走樣的副本。</p>
   <div class="pre"><pre><span class="c">// .skillhub.json</span>
 { <span class="k">"agents"</span>: [<span class="s">"claude"</span>, <span class="s">"codex"</span>, <span class="s">"cursor"</span>], <span class="k">"plugins"</span>: [<span class="s">"starter"</span>] }</pre></div>
@@ -470,7 +578,7 @@ skillctl dashboard --local --out site/index.html    <span class="c"># 在本機�
 </section>
 
 <section id="author">
-  <h2><span class="n">09</span>寫新 skill</h2>
+  <h2><span class="n">10</span>寫新 skill</h2>
   <p>每個 skill 都走同一條生命週期：</p>
   <div class="life">
     <span>撰寫</span><em>→</em><span>測試</span><em>→</em><span>上架</span><em>→</em><span>依使用資料改進</span><em>→</em><span>模型變強後退場</span>
@@ -500,7 +608,7 @@ skillctl eval api-review</pre></div>
 </section>
 
 <section id="adopt-flow">
-  <h2><span class="n">10</span>專案自建 skill 自動送審</h2>
+  <h2><span class="n">11</span>專案自建 skill 自動送審</h2>
   <p>在任何專案的 skill 資料夾（<code>.claude/skills/</code>、<code>.agents/skills/</code>、<code>.cursor/skills/</code>）自己新增 skill 時，不需要手動搬到 hub。agent session 結束時，hook 會發現這個新 skill，自動開 PR 送進 hub 審核，通過後由 hub 接手管理。</p>
   <ol class="steps">
     <li><div>
@@ -535,7 +643,7 @@ skillctl eval api-review</pre></div>
 </section>
 
 <section id="security">
-  <h2><span class="n">11</span>安全掃描</h2>
+  <h2><span class="n">12</span>安全掃描</h2>
   <p>skill 就是會被 agent 執行的指令和腳本，從別的專案收進來、或安裝第三方工具時，都可能夾帶惡意內容。hub 在四個地方掃描：</p>
   <div class="tbl"><table>
     <thead><tr><th>時機</th><th>在哪跑</th><th>結果</th></tr></thead>
@@ -581,7 +689,7 @@ skillctl scan --scanner cisco x    <span class="c"># 這次改用另一個掃描
 </section>
 
 <section id="tiers">
-  <h2><span class="n">12</span>升級與退場</h2>
+  <h2><span class="n">13</span>升級與退場</h2>
   <p>skill 放在哪個資料夾就是哪一級。新 skill 一律從 <span class="pill p-domain">domain</span> 開始，證明自己有用之後再往上升。升級和降級都用指令完成，指令會搬資料夾、改 <code>tier</code>、升版號、寫 CHANGELOG，你只要 commit 並開 PR。</p>
   <div class="pre"><pre>$ skillctl promote api-review --dry-run
 api-review：domain → core
@@ -623,7 +731,7 @@ skillctl demote api-review --to domain         <span class="c"># 降一層</span
 </section>
 
 <section id="eval">
-  <h2><span class="n">13</span>Eval 與 ablation</h2>
+  <h2><span class="n">14</span>Eval 與 ablation</h2>
   <p><code>skillctl eval</code> 會為每個案例建一個乾淨的暫存專案，只裝這個 skill 和 always-on 層，用 <code>claude -p</code> 執行，再檢查 skill 有沒有被觸發、輸出是否符合條件。預設只給 agent 唯讀工具，需要更多用 <code>--allow-tools</code>。</p>
   <h3>案例格式</h3>
   <div class="pre"><pre>{<span class="k">"type"</span>: <span class="s">"golden"</span>, <span class="k">"prompt"</span>: <span class="s">"我 stage 好了，幫我寫 commit message"</span>,
@@ -650,7 +758,7 @@ skillctl demote api-review --to domain         <span class="c"># 降一層</span
 </section>
 
 <section id="telemetry">
-  <h2><span class="n">14</span>使用量與回報</h2>
+  <h2><span class="n">15</span>使用量與回報</h2>
   <h3>Hook 記錄什麼</h3>
   <p><code>init</code> 註冊兩個 hook：agent 呼叫 Skill 工具時（PostToolUse），以及你手動輸入 <code>/skill-name</code> 時（UserPromptSubmit，只取指令名稱）。每筆寫一行到 <code>~/.skillhub/usage.jsonl</code>：</p>
   <div class="pre"><pre>{<span class="k">"ts"</span>: <span class="s">"2026-11-24T14:16:23+00:00"</span>, <span class="k">"skill"</span>: <span class="s">"commit-message"</span>, <span class="k">"version"</span>: <span class="s">"1.1.0"</span>,
@@ -673,14 +781,15 @@ skillctl papercut commit-message --to-eval   <span class="c"># 全部轉成 real
 </section>
 
 <section id="cli">
-  <h2><span class="n">15</span>指令速查</h2>
+  <h2><span class="n">16</span>指令速查</h2>
   <div class="tbl"><table>
     <thead><tr><th>指令</th><th>用途</th></tr></thead>
     <tbody>
       <tr><td><code>init [--team …] [--plugins …] [--agents …]</code></td><td>在專案啟用框架：設定檔、hook、第一次同步</td></tr>
       <tr><td><code>teams</code></td><td>列出各團隊的必裝與建議</td></tr>
       <tr><td><code>report [--pr]</code></td><td>把本機匿名使用彙總送進 hub 的 telemetry/</td></tr>
-      <tr><td><code>dashboard [--local] [--out]</code></td><td>產生使用看板（CI 每天發佈到 GitHub Pages）</td></tr>
+      <tr><td><code>ui [--team 團隊] [--port]</code></td><td>在本機開看板（127.0.0.1，重新整理即更新）</td></tr>
+      <tr><td><code>dashboard [--local] [--open] [--out]</code></td><td>產生單檔看板（CI 每天發佈到 GitHub Pages）</td></tr>
       <tr><td><code>sync [--dry-run]</code></td><td>依五層設定安裝、更新、移除 skill，並啟用必裝 plugin</td></tr>
       <tr><td><code>adopt [name…] [--no-pr] [--again]</code></td><td>把專案內自建的 skill 送進 hub domain 層並開 PR</td></tr>
       <tr><td><code>tools [--run]</code></td><td>外部工具的狀態與各 agent 的安裝指令</td></tr>
@@ -704,7 +813,7 @@ skillctl papercut commit-message --to-eval   <span class="c"># 全部轉成 real
 </section>
 
 <section id="faq">
-  <h2><span class="n">16</span>常見問題</h2>
+  <h2><span class="n">17</span>常見問題</h2>
   <h3>copy 和 link 模式要選哪個？</h3>
   <p>團隊專案用 <code>copy</code>：skill 跟著專案進版控，隊友不需要 hub。自己同時開發 hub 和專案時，在 <code>.skillhub.local.json</code> 設 <code>"mode": "link"</code>，改 hub 立刻生效。</p>
   <h3>專案裡直接改了 skill 資料夾的檔案會怎樣？</h3>

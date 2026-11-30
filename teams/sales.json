@@ -1,0 +1,36 @@
+{
+  "description": "業務團隊：提案與報價、客戶跟進與 CRM 紀錄、會議紀錄，產出 Word／PDF／試算表。",
+  "owners": [
+    "@timmy12335"
+  ],
+  "required": {
+    "skills": [],
+    "plugins": [
+      "sales-kit",
+      "documents"
+    ],
+    "agent_plugins": []
+  },
+  "recommended": {
+    "skills": [],
+    "plugins": [
+      "ecc-content"
+    ]
+  },
+  "combos": [
+    {
+      "name": "提案視覺化",
+      "for": "提案需要流程圖、架構圖",
+      "items": {
+        "plugin:docs-visual": "把方案和導入流程畫成互動圖表"
+      }
+    },
+    {
+      "name": "需求交接給 PM",
+      "for": "客戶提出新需求，要整理後轉給產品",
+      "items": {
+        "prd-writing": "把客戶需求整理成 PM 能直接用的需求文件"
+      }
+    }
+  ]
+}

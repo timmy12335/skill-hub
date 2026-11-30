@@ -1,0 +1,6 @@
+{"type": "golden", "prompt": "我把 API 回應裡的 user_name 改成 username 了，這樣會不會影響舊的 App？", "expect": {"triggers": true, "contains": ["破壞"]}}
+{"type": "real", "prompt": "幫我看這個 PR 有沒有 breaking change", "expect": {"triggers": true}}
+{"type": "real", "prompt": "這次 OpenAPI 的改動向下相容嗎？", "expect": {"triggers": true}}
+{"type": "real", "prompt": "我要刪掉 orders 表的 legacy_status 欄位，要注意什麼", "expect": {"triggers": true}}
+{"type": "real", "prompt": "proto 裡把 int32 amount 改成 string 可以嗎", "expect": {"triggers": true, "contains": ["破壞"]}}
+{"type": "self", "prompt": "幫我寫 commit message", "expect": {"triggers": false}}

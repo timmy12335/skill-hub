@@ -1,0 +1,6 @@
+{"type": "golden", "prompt": "幫我做給 Acme 的報價單：導入顧問 3 人天，每人天 25,000；年授權 20 套，每套 3,600；未稅，另加 5% 營業稅", "expect": {"triggers": true, "contains": ["147,000", "154,350"]}}
+{"type": "real", "prompt": "根據這次會議幫我寫一份提案書給客戶", "expect": {"triggers": true}}
+{"type": "real", "prompt": "write a quote for 50 seats of our standard plan", "expect": {"triggers": true}}
+{"type": "self", "prompt": "幫我報價，價格你看著辦", "expect": {"triggers": true, "contains": ["待填"]}}
+{"type": "real", "prompt": "整理一個 SOW 跟價格表", "expect": {"triggers": true}}
+{"type": "real", "prompt": "幫我做這個月的內部營收報表", "expect": {"triggers": false}}

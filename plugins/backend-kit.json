@@ -1,0 +1,5 @@
+{
+  "description": "後端團隊基本組合：API 破壞性變更檢查、事故報告，加上 commit 訊息規範。",
+  "tier": "domain",
+  "skills": ["commit-message", "api-breaking-change", "incident-postmortem"]
+}

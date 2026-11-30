@@ -29,7 +29,8 @@
   skillctl demote <name> [--to ...] [--status deprecated|retired]
   skillctl teams                              列出各團隊的必裝與建議
   skillctl report [--pr]                      匯出匿名使用彙總到 hub 的 telemetry/
-  skillctl dashboard [--out site/index.html]  產生靜態看板（CI 每天發佈到 GitHub Pages）
+  skillctl dashboard [--out site/index.html] [--local] [--open]  產生單檔看板（CI 每天發佈到 GitHub Pages）
+  skillctl ui [--team 團隊]                   在本機開看板（127.0.0.1，重新整理即更新，不需要 GitHub）
 """
 from __future__ import annotations
 
@@ -285,6 +286,19 @@ def cmd_lint(a):
                 if not (HUB_ROOT / "plugins" / f"{b}.json").exists():
                     print(f"✗ teams/{t}.json 的 {sec} 引用不存在的組合包：{b}")
                     n_err += 1
+        have = set(d.get("required", {}).get("skills", []) + d.get("recommended", {}).get("skills", [])
+                   + ["plugin:" + b for b in d.get("required", {}).get("plugins", []) + d.get("recommended", {}).get("plugins", [])])
+        for c in d.get("combos", []):
+            if not c.get("name") or not c.get("items"):
+                print(f"✗ teams/{t}.json 的 combos 每一組都要有 name 和 items")
+                n_err += 1
+            for it in c.get("items", {}):
+                ok = (HUB_ROOT / "plugins" / f"{it[7:]}.json").exists() if it.startswith("plugin:") else it in skills
+                if not ok:
+                    print(f"✗ teams/{t}.json 的建議組合「{c.get('name')}」引用不存在的項目：{it}")
+                    n_err += 1
+                elif it in have:
+                    print(f"! teams/{t}.json 的建議組合「{c.get('name')}」裡的 {it} 已經是必裝或建議，sync 本來就會裝")
         for ap in d.get("required", {}).get("agent_plugins", []):
             if "@" not in (ap if isinstance(ap, str) else ap.get("id", "")):
                 print(f"✗ teams/{t}.json 的 agent_plugins 要寫成 名稱@marketplace")
@@ -2208,6 +2222,8 @@ def cmd_teams(a):
         rec = d.get("recommended", {})
         if rec.get("skills") or rec.get("plugins"):
             print(f"  建議：{', '.join(rec.get('skills', []) + ['plugin:' + b for b in rec.get('plugins', [])])}")
+        for c in d.get("combos", []):
+            print(f"  建議組合「{c['name']}」（{c.get('for', '')}）：{combo_install(c)}")
 
 
 def reporter_id() -> str:
@@ -2296,6 +2312,28 @@ def cmd_report(a):
     print(f"✓ 寫入 {out}（commit 後看板會用到；或改用 --pr 自動開 PR）")
 
 
+def team_has_skill(sec: dict, name: str) -> bool:
+    """團隊的 required 或 recommended 區塊是否（直接或透過組合包，含 extends）帶進這個 skill。"""
+    if name in sec.get("skills", []):
+        return True
+    todo, seen = list(sec.get("plugins", [])), set()
+    while todo:
+        b = todo.pop(0)
+        if b in seen:
+            continue
+        seen.add(b)
+        d = read_json(HUB_ROOT / "plugins" / f"{b}.json")
+        if name in d.get("skills", []):
+            return True
+        todo += d.get("extends", [])
+    return False
+
+
+def combo_install(c: dict) -> str:
+    """建議組合的一行安裝指令：skillctl install 會寫進專案的 .skillhub.json 再 sync。"""
+    return "skillctl install " + " ".join(c.get("items", {}))
+
+
 def collect_dashboard(days: int, local: bool) -> dict:
     skills = all_skills()
     scans = read_json(SCAN_RESULTS)
@@ -2320,20 +2358,23 @@ def collect_dashboard(days: int, local: bool) -> dict:
                    "description": s["description"][:240],
                    "uses": sum(u["count"] for u in us), "errors": sum(u["errors"] for u in us),
                    "projects": len({u["project"] for u in us}), "teams": sorted({t for u in us for t in (u.get("team") or "").split(",") if t}),
+                   "team_uses": {t: sum(u["count"] for u in us if t in (u.get("team") or "").split(","))
+                                 for t in {t for u in us for t in (u.get("team") or "").split(",") if t}},
                    "installed_in": sum(1 for p in projects.values() if n in p.get("skills", {})),
                    "last_used": max((u["day"] for u in us), default=None),
                    "daily": {d: sum(u["count"] for u in us if u["day"] == d) for d in sorted({u["day"] for u in us})},
                    "eval": ev.get("pass_rate"), "eval_version": ev.get("version"), "baseline": ev.get("baseline_pass_rate"),
                    "scan": {k: sc.get(k) for k in ("score", "recommendation", "blocked", "scanner")} | {"accepted": bool(sc.get("accepted"))} if sc else None,
                    "papercuts": len(fb.read_text(encoding="utf-8").splitlines()) if fb.exists() else 0,
-                   "required_by": sorted(t for t, d in teams.items() if n in d.get("required", {}).get("skills", [])
-                                         or any(n in read_json(HUB_ROOT / "plugins" / f"{b}.json").get("skills", [])
-                                                for b in d.get("required", {}).get("plugins", [])))})
+                   "required_by": sorted(t for t, d in teams.items() if team_has_skill(d.get("required", {}), n)),
+                   "recommended_by": sorted(t for t, d in teams.items() if team_has_skill(d.get("recommended", {}), n)
+                                            and not team_has_skill(d.get("required", {}), n))})
     tm = []
     for t, d in teams.items():
         ps = [p for p in projects.values() if t in p.get("teams", [])]
         tm.append({"name": t, "description": d.get("description", ""), "owners": d.get("owners", []),
                    "required": d.get("required", {}), "recommended": d.get("recommended", {}),
+                   "combos": [dict(c, install=combo_install(c)) for c in d.get("combos", [])],
                    "projects": len(ps), "compliant": sum(1 for p in ps if not p.get("missing_required")),
                    "uses": sum(u["count"] for u in usage if t in (u.get("team") or "").split(","))})
     hub = read_json(HUB_ROOT / "skillhub.json")
@@ -2344,7 +2385,10 @@ def collect_dashboard(days: int, local: bool) -> dict:
             "reporters": len(reports), "skills": sk, "teams": tm, "projects": list(projects.values()),
             "bundles": [{"name": b, "tier": d.get("tier", "domain"), "description": d.get("description", ""),
                          "skills": d.get("skills", []), "tools": [tl["id"] for tl in d.get("tools", [])],
+                         "tool_skills": {tl["id"]: tl.get("skills", []) for tl in d.get("tools", [])},
+                         "agent_plugins": [ap if isinstance(ap, str) else ap["id"] for ap in d.get("agent_plugins", [])],
                          "extends": d.get("extends", [])} for b, d in all_bundles().items()],
+            "mode": "static",
             "required_plugins": [ap if isinstance(ap, str) else ap["id"] for ap in hub.get("agent_plugins", [])
                                  if isinstance(ap, str) or ap.get("required")],
             "external_scans": ext, "promotion": hub.get("promotion", {}),
@@ -2371,15 +2415,74 @@ def versions_dashboard(reports: list, scans: dict) -> list:
     return rows
 
 
-def cmd_dashboard(a):
-    data = collect_dashboard(a.days, a.local)
+def render_dashboard(data: dict) -> str:
+    """把資料嵌進 tools/dashboard.html，產生單一個不需要伺服器、不需要網路的 HTML（字型抓不到時用系統字型）。"""
     tpl = (HUB_ROOT / "tools" / "dashboard.html").read_text(encoding="utf-8")
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return tpl.replace("/*__DATA__*/null", payload)
+
+
+def cmd_dashboard(a):
+    data = collect_dashboard(a.days, a.local)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(tpl.replace("/*__DATA__*/null", payload), encoding="utf-8")
+    out.write_text(render_dashboard(data), encoding="utf-8")
     print(f"✓ 看板寫入 {out}（{len(data['skills'])} 個 skill、{len(data['teams'])} 個團隊、"
           f"{len(data['projects'])} 個專案、{data['reporters']} 份回報）")
+    if a.open:
+        import webbrowser
+        webbrowser.open(out.resolve().as_uri())
+
+
+def cmd_ui(a):
+    """本機看板：只綁 127.0.0.1，每次重新整理頁面都重新讀 hub 與本機使用紀錄，不用先 report、不用 GitHub Pages。"""
+    import http.server
+    import webbrowser
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            path = self.path.split("?", 1)[0]
+            if path not in ("/", "/index.html", "/data.json"):
+                self.send_error(404)
+                return
+            try:
+                data = collect_dashboard(a.days, local=not a.shared_only)
+                data["mode"] = "local-server"
+                body = (json.dumps(data, ensure_ascii=False) if path == "/data.json" else render_dashboard(data)).encode("utf-8")
+            except SystemExit as e:  # die() 會 sys.exit
+                self.send_error(500, f"skillctl 錯誤（{e}）")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8" if path == "/data.json" else "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, fmt, *args):
+            if a.verbose:
+                super().log_message(fmt, *args)
+
+    srv = None
+    for port in range(a.port, a.port + 20):
+        try:
+            srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
+            break
+        except OSError:
+            continue
+    if not srv:
+        die(f"{a.port}–{a.port + 19} 的連接埠都被占用，請用 --port 指定其他連接埠")
+    url = f"http://127.0.0.1:{srv.server_address[1]}/" + (f"#team={a.team}" if a.team else "")
+    print(f"✓ 本機看板：{url}")
+    print("  重新整理頁面就會重新讀取 hub 與本機使用紀錄；按 Ctrl+C 結束。")
+    if not a.no_open:
+        webbrowser.open(url)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\n已停止。")
+    finally:
+        srv.server_close()
 
 
 # ---------------------------------------------------------------- main
@@ -2441,7 +2544,17 @@ def main(argv=None):
     x.add_argument("--out", default="site/index.html")
     x.add_argument("--days", type=int, default=30)
     x.add_argument("--local", action="store_true", help="把本機還沒回報的使用紀錄也算進去")
+    x.add_argument("--open", action="store_true", help="寫完後用瀏覽器開啟")
     x.set_defaults(fn=cmd_dashboard)
+
+    x = sub.add_parser("ui", help="在本機開啟看板（127.0.0.1，含本機使用紀錄，重新整理即更新）")
+    x.add_argument("--port", type=int, default=8765)
+    x.add_argument("--days", type=int, default=30)
+    x.add_argument("--team", help="開啟時直接切到這個團隊的檢視")
+    x.add_argument("--no-open", action="store_true", help="不要自動開瀏覽器")
+    x.add_argument("--shared-only", action="store_true", help="只用 hub telemetry/ 裡已回報的資料（和 GitHub Pages 版相同）")
+    x.add_argument("--verbose", action="store_true")
+    x.set_defaults(fn=cmd_ui)
 
     x = sub.add_parser("stats", help="使用量統計")
     x.add_argument("--days", type=int, default=30)

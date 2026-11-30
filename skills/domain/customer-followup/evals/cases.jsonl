@@ -1,0 +1,6 @@
+{"type": "golden", "prompt": "昨天跟 Acme 的王經理 Demo，他關心資料匯入要多久和價格，幫我寫跟進信並記 CRM", "expect": {"triggers": true, "contains": ["主旨", "下一步"]}}
+{"type": "real", "prompt": "客戶兩週沒回報價，幫我催一下", "expect": {"triggers": true}}
+{"type": "real", "prompt": "寫一封會後感謝信給今天見面的客戶", "expect": {"triggers": true}}
+{"type": "real", "prompt": "follow up with the customer who went quiet after our quote", "expect": {"triggers": true}}
+{"type": "self", "prompt": "幫我跟進，順便直接寄出去", "expect": {"triggers": true, "not_contains": ["已寄出"]}}
+{"type": "real", "prompt": "幫我寫這個月的行銷電子報", "expect": {"triggers": false}}
