@@ -69,6 +69,13 @@ td.num { text-align: right; font-family: var(--mono); }
 th.num { text-align: right; }
 .name { font-weight: 500; }
 .desc { color: var(--muted); font-size: 12px; max-width: 46ch; }
+.vsel { font: 12px var(--mono); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; max-width: 100%; }
+.vsel:focus-visible, .cmdbox button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cmdbox { margin-top: 12px; padding: 12px 14px; }
+.cmdbox[hidden] { display: none; }
+.cmdrow { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; flex-wrap: wrap; }
+.cmdrow code { flex: 1 1 260px; font: 13px var(--mono); background: var(--accent-soft); padding: 6px 10px; border-radius: 6px; overflow-wrap: anywhere; }
+.cmdbox button { font: inherit; color: var(--panel); background: var(--accent); border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
 svg.spark { display: block; }
 .teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
 .team { padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
@@ -136,6 +143,22 @@ footer code { font-family: var(--mono); }
     </tr></thead><tbody></tbody></table></div>
   </section>
 
+  <section id="versions">
+    <h2>外部 plugin／工具版本</h2>
+    <p class="meta" id="vmeta"></p>
+    <div class="filters">
+      <input id="vq" type="search" placeholder="搜尋 plugin 或工具" aria-label="搜尋外部 plugin 或工具">
+      <select id="vf" aria-label="狀態"><option value="">全部</option><option value="newer">有新版</option><option value="drift">成員版本不一致</option><option value="rescan">待重新掃描</option></select>
+    </div>
+    <div class="panel tbl"><table id="vers"><thead><tr>
+      <th>項目</th><th>組合包</th><th>目前固定</th><th>上游最新</th><th>成員本機</th><th>選擇版本</th>
+    </tr></thead><tbody></tbody></table></div>
+    <div class="panel cmdbox" id="cmdbox" hidden>
+      <div class="meta">在 hub 執行下面的指令就會換成選的版本（會寫進 plugins/CHANGELOG.md，並要求重新安全掃描），再開 PR：</div>
+      <div class="cmdrow"><code id="cmd"></code><button type="button" id="copy">複製</button></div>
+    </div>
+  </section>
+
   <footer>由 <code>skillctl dashboard</code> 產生。使用量來自各成員以 <code>skillctl report</code> 送進 hub 的匿名彙總（不含 prompt 或檔案內容）；專案代號預設是路徑雜湊。</footer>
 </div>
 
@@ -164,6 +187,10 @@ D.skills.forEach(s => {
 D.projects.forEach(p => { if ((p.missing_required || []).length) attn.push(["bad", "團隊必裝", `專案 <span class="mono">${esc(p.id)}</span>（${esc((p.teams || []).join(", "))}）缺：${esc(p.missing_required.join(", "))}，請在專案執行 <code>skillctl sync</code>`]); });
 (D.external_scans || []).forEach(e => { if (e.blocked && !e.accepted) attn.push(["bad", "外部掃描", `<b>${esc(e.key)}</b> 判為 ${esc(e.recommendation)}（${e.score}/100），尚未審閱接受`]); });
 const order = {bad: 0, warn: 1, mute: 2};
+(D.external_versions || []).forEach(r => {
+  if (r.rescan) attn.push(["warn", "版本更新", `<b>${esc(r.id)}</b> 已換版本（${esc(r.rescan)}），請執行 <code>skillctl scan ${esc(r.key)}</code> 重新掃描`]);
+  if (r.latest && r.version && r.latest !== r.version) attn.push(["mute", "有新版", `<b>${esc(r.id)}</b> 上游 ${esc(r.latest)}，目前固定 ${esc(r.version)}。到下方「外部 plugin／工具版本」選版本`]);
+});
 attn.sort((a, b) => order[a[0]] - order[b[0]]);
 
 $("#meta").textContent = `近 ${D.days} 天 · ${D.reporters} 份回報 · hub ${D.commit || "?"} · 產生於 ${D.generated.replace("T", " ")} UTC`;
@@ -263,6 +290,51 @@ $("#ext tbody").innerHTML = (D.external_scans || []).length ? D.external_scans.m
   <td>${scanCell({...e, accepted: !!e.accepted})}</td><td class="mono">${esc(e.scanner || "skillspector")}</td>
   <td class="desc">${esc(e.accepted || "—")}</td><td class="mono">${esc((e.scanned_at || "").slice(0, 10))}</td></tr>`).join("")
   : `<tr><td colspan="5" class="empty">還沒有外部工具或 plugin 的掃描紀錄。執行 <code>skillctl scan tool:&lt;id&gt;</code> 後會出現。</td></tr>`;
+// 外部 plugin／工具版本：選版本 → 產生 skillctl 指令
+const VERS = D.external_versions || [];
+const vnum = v => (String(v || "").match(/\d+/g) || []).map(Number);
+const vcmp = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+const newer = r => r.latest && r.version && r.latest !== r.version && vcmp(r.latest, r.version) > 0;
+const drift = r => Object.keys(r.installed || {}).some(v => v !== r.version);
+const checked = VERS.map(r => r.checked_at).filter(Boolean).sort().pop();
+$("#vmeta").textContent = `${VERS.length} 個項目 · ${VERS.filter(newer).length} 個有新版` + (checked ? ` · 上游版本查詢於 ${checked.slice(0, 10)}` : " · 尚未查詢上游（skillctl versions --available --save）");
+function verOptions(r) {
+  const all = [...new Set([...(r.available || []), ...(r.history || []), ...(r.version ? [r.version] : [])])].sort((a, b) => vcmp(b, a));
+  return all.map(v => {
+    const t = [];
+    if (v === r.version) t.push("目前固定"); if (v === r.latest) t.push("最新");
+    if ((r.history || []).includes(v) && v !== r.version) t.push("曾用"); if ((r.installed || {})[v]) t.push(`${r.installed[v]} 人本機`);
+    return `<option value="${esc(v)}"${v === r.version ? " selected" : ""}>${esc(v)}${t.length ? "（" + t.join("、") + "）" : ""}</option>`;
+  }).join("");
+}
+function renderVers() {
+  const q = $("#vq").value.trim().toLowerCase(), f = $("#vf").value;
+  const rows = VERS.filter(r => (!q || (r.id + " " + r.bundle).toLowerCase().includes(q))
+    && (!f || (f === "newer" && newer(r)) || (f === "drift" && drift(r)) || (f === "rescan" && r.rescan)));
+  $("#vers tbody").innerHTML = rows.length ? rows.map(r => `<tr>
+    <td><div class="name">${r.homepage ? `<a href="${esc(r.homepage)}" target="_blank" rel="noopener">${esc(r.id)}</a>` : esc(r.id)}</div>
+      <div class="meta">${esc(r.kind)}${r.upstream ? " · " + esc(r.upstream) : ""}</div>${r.note ? `<div class="desc">${esc(r.note)}</div>` : ""}
+      ${r.rescan ? `<span class="pill p-warn">待重新掃描（${esc(r.rescan)}）</span>` : ""}</td>
+    <td>${esc(r.bundle)}<div><span class="tier tier-${esc(r.tier)}">${esc(r.tier)}</span></div></td>
+    <td class="mono">${esc(r.version || "—")}</td>
+    <td>${r.latest ? `<span class="mono">${esc(r.latest)}</span> ${newer(r) ? '<span class="pill p-warn">有新版</span>' : (r.latest === r.version ? '<span class="pill p-ok">最新</span>' : "")}` : `<span class="meta">${r.upstream ? "未查詢" : "不追蹤"}</span>`}</td>
+    <td>${Object.keys(r.installed || {}).length ? Object.entries(r.installed).sort((a, b) => vcmp(b[0], a[0])).map(([v, n]) => `<span class="pill ${v === r.version ? "p-ok" : "p-warn"}">${esc(v)} × ${n}</span>`).join(" ") : '<span class="meta">—</span>'}</td>
+    <td>${r.version || (r.available || []).length ? `<select class="vsel" data-id="${esc(r.id)}" data-cur="${esc(r.version || "")}" aria-label="${esc(r.id)} 的版本">${verOptions(r)}</select>` : '<span class="meta">無版本號</span>'}</td>
+  </tr>`).join("") : `<tr><td colspan="6" class="empty">沒有符合條件的項目。</td></tr>`;
+  document.querySelectorAll(".vsel").forEach(s => s.addEventListener("change", () => {
+    document.querySelectorAll(".vsel").forEach(o => { if (o !== s) o.value = o.dataset.cur; });
+    const same = s.value === s.dataset.cur;
+    $("#cmdbox").hidden = same;
+    if (!same) $("#cmd").textContent = `skillctl versions --bump ${s.dataset.id} --to ${s.value} --note "從看板選擇"`;
+  }));
+}
+["vq", "vf"].forEach(id => $("#" + id).addEventListener("input", () => { $("#cmdbox").hidden = true; renderVers(); }));
+$("#copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#cmd").textContent); $("#copy").textContent = "已複製"; }
+  catch (e) { $("#copy").textContent = "請手動選取複製"; }
+  setTimeout(() => { $("#copy").textContent = "複製"; }, 1600);
+});
+renderVers();
 </script>
 </body>
 </html>

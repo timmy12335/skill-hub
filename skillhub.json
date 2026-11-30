@@ -8,7 +8,7 @@
     {
       "id": "superpowers@superpowers-marketplace",
       "required": true,
-      "version": "7.0.0",
+      "version": "7.0.2",
       "upstream": "marketplace:obra/superpowers-marketplace#superpowers",
       "homepage": "https://github.com/obra/superpowers",
       "marketplace": {

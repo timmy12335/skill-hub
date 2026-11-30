@@ -25,6 +25,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - name: Refresh available upstream versions (for the version picker)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/skillctl.py versions --available --save --quiet || echo "查詢上游版本失敗，看板沿用 repo 裡的 plugins/available-versions.json"
       - run: python3 tools/skillctl.py dashboard --out _site/index.html --days 30
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }

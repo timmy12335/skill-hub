@@ -6,7 +6,7 @@
       "id": "context7",
       "group": "library-docs",
       "license": "MIT",
-      "version": "0.13.0",
+      "version": "0.13.1",
       "upstream": "npm:ctx7",
       "homepage": "https://github.com/upstash/context7",
       "scan": "https://github.com/upstash/context7/tree/master/skills/find-docs",

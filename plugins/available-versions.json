@@ -1,0 +1,139 @@
+{
+  "github:Egonex-AI/Understand-Anything": {
+    "latest": "2.9.8",
+    "versions": [
+      "2.9.8"
+    ],
+    "checked_at": "2026-11-30T13:43:37+00:00"
+  },
+  "github:cloudflare/skills": {
+    "latest": "1.0.4",
+    "versions": [
+      "1.0.4"
+    ],
+    "checked_at": "2026-11-30T13:43:37+00:00"
+  },
+  "github:cursor/plugins/pstack/.cursor-plugin/plugin.json": {
+    "latest": "0.15.49",
+    "versions": [
+      "0.15.49"
+    ],
+    "checked_at": "2026-11-30T13:43:37+00:00"
+  },
+  "github:nextlevelbuilder/ui-ux-pro-max-skill": {
+    "latest": "2.15.0",
+    "versions": [
+      "2.15.0"
+    ],
+    "checked_at": "2026-11-30T13:43:37+00:00"
+  },
+  "github:pbakaus/impeccable": {
+    "latest": "4.12.0",
+    "versions": [
+      "4.12.0"
+    ],
+    "checked_at": "2026-11-30T13:43:37+00:00"
+  },
+  "github:postmanlabs/postman-plugin": {
+    "latest": "2.6.0",
+    "versions": [
+      "2.6.0"
+    ],
+    "checked_at": "2026-11-30T13:43:37+00:00"
+  },
+  "marketplace:anthropics/skills#document-skills": {
+    "latest": "1.0.0",
+    "versions": [
+      "1.0.0"
+    ],
+    "checked_at": "2026-11-30T13:43:37+00:00"
+  },
+  "marketplace:obra/superpowers-marketplace#superpowers": {
+    "latest": "7.0.2",
+    "versions": [
+      "7.0.2"
+    ],
+    "checked_at": "2026-11-30T13:43:37+00:00"
+  },
+  "npm:ctx7": {
+    "latest": "0.13.1",
+    "versions": [
+      "0.13.1",
+      "0.13.0",
+      "0.12.2",
+      "0.12.1",
+      "0.12.0",
+      "0.11.1",
+      "0.11.0",
+      "0.10.0",
+      "0.9.0",
+      "0.8.2",
+      "0.8.1",
+      "0.8.0",
+      "0.7.0",
+      "0.6.1",
+      "0.6.0"
+    ],
+    "checked_at": "2026-11-30T13:43:37+00:00"
+  },
+  "npm:ecc-universal": {
+    "latest": "2.2.3",
+    "versions": [
+      "2.2.3",
+      "2.2.2",
+      "2.2.1",
+      "2.2.0",
+      "2.1.0",
+      "2.0.0",
+      "1.10.0",
+      "1.9.0",
+      "1.8.0",
+      "1.7.0",
+      "1.6.0",
+      "1.0.0"
+    ],
+    "checked_at": "2026-11-30T13:43:37+00:00"
+  },
+  "npm:gitnexus": {
+    "latest": "1.6.12",
+    "versions": [
+      "1.6.12",
+      "1.6.11",
+      "1.6.10",
+      "1.6.9",
+      "1.6.8",
+      "1.6.7",
+      "1.6.6",
+      "1.6.5",
+      "1.6.4",
+      "1.6.3",
+      "1.6.2",
+      "1.6.1",
+      "1.6.0",
+      "1.5.3",
+      "1.5.2"
+    ],
+    "checked_at": "2026-11-30T13:43:37+00:00"
+  },
+  "pypi:graphifyy": {
+    "latest": "0.9.123",
+    "versions": [
+      "0.9.123",
+      "0.9.122",
+      "0.9.121",
+      "0.9.120",
+      "0.9.119",
+      "0.9.118",
+      "0.9.115",
+      "0.9.114",
+      "0.9.113",
+      "0.9.112",
+      "0.9.111",
+      "0.9.110",
+      "0.9.109",
+      "0.9.108",
+      "0.9.107"
+    ],
+    "checked_at": "2026-11-30T13:43:37+00:00"
+  }
+}

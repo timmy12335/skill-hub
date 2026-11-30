@@ -4,7 +4,7 @@
   "agent_plugins": [
     {
       "id": "understand-anything@understand-anything",
-      "version": "2.9.4",
+      "version": "2.9.8",
       "upstream": "github:Egonex-AI/Understand-Anything",
       "license": "MIT",
       "homepage": "https://github.com/Egonex-AI/Understand-Anything",

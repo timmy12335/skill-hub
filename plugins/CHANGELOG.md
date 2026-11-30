@@ -1,5 +1,14 @@
 # 外部 plugin／工具版本紀錄
 
+## 2026-11-30
+- `plugin:superpowers@superpowers-marketplace` 7.0.0 → 7.0.2：使用者要求一起升級
+- `plugin:cloudflare@cloudflare` 1.0.0 → 1.0.4：使用者要求一起升級
+- `plugin:impeccable@impeccable` 4.1.1 → 4.12.0：使用者要求一起升級
+- `tool:context7` 0.13.0 → 0.13.1：使用者要求一起升級
+- `plugin:postman@claude-plugins-official` 2.0.1 → 2.6.0：使用者要求一起升級
+- `plugin:ui-ux-pro-max@ui-ux-pro-max-skill` 2.13.0 → 2.15.0：使用者要求一起升級
+- `plugin:understand-anything@understand-anything` 2.9.4 → 2.9.8：使用者要求一起升級
+
 ## 2026-11-29
 - 開始記錄外部 plugin／工具的版本：每筆加 `version`（目前採用、審核過的版本）與 `upstream`（去哪裡查新版）。之後用 `skillctl versions --bump` 更新，會自動寫進這裡。
 - 依 2026-11-24 盤點清單新增（`version` = 盤點時本機實際安裝的版本；括號內是 2026-11-29 查到的上游版本，尚未採用）：

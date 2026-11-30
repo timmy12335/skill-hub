@@ -24,6 +24,7 @@ jobs:
         id: bump
         run: |
           python3 tools/skillctl.py versions --bump-all --note "上游新版（每週自動檢查）" --keys-out keys.txt
+          GITHUB_TOKEN=${{ github.token }} python3 tools/skillctl.py versions --available --save --quiet || true
           echo "keys=$(tr '\n' ' ' < keys.txt)" >> "$GITHUB_OUTPUT"
       - uses: astral-sh/setup-uv@v6
         if: steps.bump.outputs.keys != ''

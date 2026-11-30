@@ -4,7 +4,7 @@
   "agent_plugins": [
     {
       "id": "cloudflare@cloudflare",
-      "version": "1.0.0",
+      "version": "1.0.4",
       "upstream": "github:cloudflare/skills",
       "license": "Apache-2.0",
       "homepage": "https://github.com/cloudflare/skills",

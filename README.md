@@ -24,6 +24,7 @@ skill-hub/
 │           └── CHANGELOG.md
 ├── plugins/*.json      skill 組合包（外部 plugin／工具帶 version 與 upstream）
 ├── plugins/CHANGELOG.md  外部 plugin／工具的版本變更紀錄
+├── plugins/available-versions.json  上游可選版本（看板的版本選單用）
 ├── teams/*.json        各團隊的必裝與建議
 ├── telemetry/*.json    成員送進來的匿名使用彙總（看板用）
 ├── security/scan-results.json  安全掃描結果與已接受的風險
@@ -185,22 +186,22 @@ skillctl tools --run    # 直接執行（會跑第三方安裝程式）
 
 ## 盤點清單導入的組合包
 
-2026-11-24 盤點 Claude Code、Codex、Cursor 後，把實際在用的 plugin 與 skill 收成組合包（`version` 是盤點時本機的版本，見 [plugins/CHANGELOG.md](plugins/CHANGELOG.md)）：
+2026-11-24 盤點 Claude Code、Codex、Cursor 後，把實際在用的 plugin 與 skill 收成組合包。起始版本是盤點時本機的版本，2026-11-30 一起升到上游最新版（見 [plugins/CHANGELOG.md](plugins/CHANGELOG.md)）：
 
 | 組合包 | 內容 | 層級 | 固定版本 | 備註 |
 |---|---|---|---|---|
-| `impeccable` | [impeccable](https://github.com/pbakaus/impeccable)（`/impeccable polish`、`audit`、`critique`…） | domain | 4.1.1 | 與 ui-ux-pro-max 重疊，選一個 |
-| `ui-ux-pro-max` | [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（風格、配色、字型、圖表資料庫） | domain | 2.13.0 | 同上 |
-| `understand-anything` | [Understand-Anything](https://github.com/Egonex-AI/Understand-Anything)（`/understand` 系列） | domain | 2.9.4 | code-graph 類，和 graphify 只開一個 |
-| `cloudflare` | [cloudflare/skills](https://github.com/cloudflare/skills)＋Cloudflare MCP | domain | 1.0.0 | 需要 Cloudflare 帳號 |
-| `postman` | [Postman plugin](https://github.com/postmanlabs/postman-plugin) | domain | 2.0.1 | |
+| `impeccable` | [impeccable](https://github.com/pbakaus/impeccable)（`/impeccable polish`、`audit`、`critique`…） | domain | 4.12.0 | 與 ui-ux-pro-max 重疊，選一個 |
+| `ui-ux-pro-max` | [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（風格、配色、字型、圖表資料庫） | domain | 2.15.0 | 同上 |
+| `understand-anything` | [Understand-Anything](https://github.com/Egonex-AI/Understand-Anything)（`/understand` 系列） | domain | 2.9.8 | code-graph 類，和 graphify 只開一個 |
+| `cloudflare` | [cloudflare/skills](https://github.com/cloudflare/skills)＋Cloudflare MCP | domain | 1.0.4 | 需要 Cloudflare 帳號 |
+| `postman` | [Postman plugin](https://github.com/postmanlabs/postman-plugin) | domain | 2.6.0 | |
 | `playwright` | 官方 Playwright MCP plugin | core | 無版本號 | 盤點有 4 種實作，統一用這個；`playwright-skill` 列為同類，重複時 doctor 會警告 |
 | `documents` | Anthropic document-skills（xlsx、docx、pptx、pdf） | domain | 1.0.0 | |
 | `ecc-core` | ECC 精選：coding-standards、security-review、git-workflow、search-first、api-design、e2e-testing、deep-research、architecture-decision-records、codebase-onboarding、context-budget、strategic-compact、skill-stocktake、agent-sort | core | 2.2.3 | 不在 starter |
 | `ecc-frontend` / `ecc-infra` / `ecc-python` / `ecc-content` | ECC 的前端、資料庫與部署、Python、內容社群 skill | domain | 2.2.3 | 其他語言複製 `ecc-python.json` 改 skills |
 
 - **ECC 不再用 full profile**：組合包用 ECC 的選擇性安裝（`ecc-install --skills …`）只裝列出的 skill，不裝 hooks、agents、commands。和 superpowers 重疊的流程類（`tdd-workflow`、`verification-loop`、`plan`、`blueprint`、`prp-*`、`multi-*`、`orchestrate`、`continuous-learning`）刻意不收；`documentation-lookup` 和 Context7 同類也不收。盤點建議封存的產業類 skill 都沒有收。導入前請先移除本機 2026-04 用 full profile 裝的 ECC，否則同名 skill 會有兩份。
-- **superpowers** 已是 hub 必裝，固定 7.0.0。Codex 同時啟用兩份 superpowers、Claude 快取殘留 5.0.7，`skillctl versions` 和 `doctor` 都會列出來。
+- **superpowers** 已是 hub 必裝，固定 7.0.2。Codex 同時啟用兩份 superpowers、Claude 快取殘留 5.0.7，`skillctl versions` 和 `doctor` 都會列出來。
 - **沒有收的**：claude.ai 帳號層的 plugin 與 connector（engineering、design、figma、Notion…）不在 skill-hub 管理範圍；Codex 的 `ob-*`（Obsidian LLM Wiki）是你自建的 skill，在那個專案執行 `skillctl adopt` 送進 hub 即可。
 
 ```bash
@@ -226,7 +227,11 @@ skillctl versions --check            # 再查上游最新版，標出「有新�
 skillctl versions --bump impeccable  # 改成上游最新（或 --to 4.12.0），寫進 plugins/CHANGELOG.md
 skillctl versions --bump ecc         # 同一個套件的組合包（ecc-core、ecc-frontend…）一起改
 skillctl versions --bump-all --note "例行更新"
+skillctl versions impeccable --available   # 列出可選版本，標出目前固定、最新、本機、曾用
+skillctl versions --pick                   # 互動挑選：選項目 → 選版本（也可降版）→ 自動寫 CHANGELOG
 ```
+
+**選版本的介面**：看板（`skillctl dashboard`，CI 每天發佈到 GitHub Pages）有「外部 plugin／工具版本」區塊，列出每個項目的固定版本、上游最新版、成員本機實際裝的版本（來自 `skillctl report`），以及可選版本的下拉選單。選了版本會產生對應的 `skillctl versions --bump … --to …` 指令，複製到 hub 執行即可。可選版本存在 `plugins/available-versions.json`，由 `skillctl versions --available --save` 更新（看板 CI 每次建置前會自動更新）。上游版本來源：npm／PyPI 列出全部發佈版本，GitHub 列出 tag，marketplace 只有最新版；再加上 CHANGELOG 裡用過的版本，方便回退。
 
 - 改版後舊版本的安全掃描（包含已接受的風險）會失效，`doctor` 會要求 `skillctl scan <key>` 重掃。
 - `doctor` 會比對本機版本：本機有和 hub 固定版本不同的版本（舊版殘留、還沒更新、或有人先升了）就提醒。

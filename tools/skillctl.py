@@ -23,6 +23,7 @@
   skillctl scan [目標 ...] [--llm]             安全掃描（SkillSpector 或 Cisco；skill、路徑、tool:/plugin:/bundle:）
   skillctl tools [--run]                      外部工具（graphify、archify…）的狀態與安裝指令
   skillctl versions [--check] [--bump ID [--to X] | --bump-all]   外部 plugin／工具的固定版本、上游新版、本機實際版本
+  skillctl versions [ID] --available | --pick  列出可選版本／互動挑選版本
   skillctl doctor [--project DIR]              檢查專案狀態（skill、hook、必裝 plugin）
   skillctl promote <name> [--to core|always-on] [--dry-run]   檢查條件並升級
   skillctl demote <name> [--to ...] [--status deprecated|retired]
@@ -1861,6 +1862,125 @@ def bump_external(targets: list, to: str | None, note: str, latest: dict) -> lis
     return done
 
 
+AVAILABLE_CACHE = HUB_ROOT / "plugins" / "available-versions.json"
+
+
+def _http_json_auth(url: str) -> dict:
+    """api.github.com 有 GITHUB_TOKEN／GH_TOKEN 時帶上（CI 用，避免匿名每小時 60 次的限制）。"""
+    hdr = {"User-Agent": "skillctl", "Accept": "application/json"}
+    tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if tok and url.startswith("https://api.github.com/"):
+        hdr["Authorization"] = f"Bearer {tok}"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=20) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def available_versions(spec: str, limit: int = 15) -> list:
+    """上游可選的版本（新到舊，不含預先發佈版）。查不到歷史時至少回傳目前最新版。"""
+    kind, _, rest = spec.partition(":")
+    vs = []
+    if kind == "npm":
+        d = _http_json(f"https://registry.npmjs.org/{rest}")
+        t = d.get("time", {})
+        vs = sorted((v for v in d.get("versions", {}) if "-" not in v), key=lambda v: t.get(v, ""), reverse=True)
+    elif kind == "pypi":
+        d = _http_json(f"https://pypi.org/pypi/{rest}/json")
+        vs = [v for v, files in d.get("releases", {}).items() if files and re.match(r"^\d+(\.\d+)*$", v)]
+        vs.sort(key=lambda v: ver_key(v) or (), reverse=True)
+    elif kind == "github":
+        owner, repo = rest.split("/")[:2]
+        try:
+            tags = _http_json_auth(f"https://api.github.com/repos/{owner}/{repo}/tags?per_page=50")
+            vs = [t["name"].lstrip("v") for t in tags if re.match(r"^v?\d+(\.\d+)+$", t.get("name", ""))]
+            vs.sort(key=lambda v: ver_key(v) or (), reverse=True)
+        except Exception:
+            vs = []  # 沒有 tag 或 API 被擋：退回只列最新版
+    latest = upstream_version(spec)
+    if latest and latest not in vs:
+        vs.insert(0, latest)
+    return vs[:limit]
+
+
+def changelog_history() -> dict:
+    """plugins/CHANGELOG.md 裡每個 key 用過的版本（給「曾用」標記與回退用）。"""
+    out = {}
+    if EXT_CHANGELOG.exists():
+        for m in re.finditer(r"`((?:plugin|tool):[^`]+)`\s+(\S+)\s+→\s+([^\s：:]+)", EXT_CHANGELOG.read_text(encoding="utf-8")):
+            out.setdefault(m.group(1), set()).update(v for v in (m.group(2), m.group(3)) if v != "未固定")
+    return {k: sorted(v, key=lambda x: ver_key(x) or (), reverse=True) for k, v in out.items()}
+
+
+def refresh_available(uniq: list, quiet: bool = False) -> dict:
+    cache = read_json(AVAILABLE_CACHE)
+    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    for up in sorted({e["ent"].get("upstream") for e in uniq if e["ent"].get("upstream")}):
+        try:
+            vs = available_versions(up)
+            cache[up] = {"latest": vs[0] if vs else None, "versions": vs, "checked_at": now}
+        except Exception as ex:
+            if not quiet:
+                print(f"! {up}：{str(ex)[:120]}")
+    return cache
+
+
+def version_tags(v: str, pin, latest, local: set, history: set) -> str:
+    tags = []
+    if v == pin:
+        tags.append("★ 目前固定")
+    if v == latest:
+        tags.append("最新")
+    if v in local:
+        tags.append("本機")
+    if v in history and v != pin:
+        tags.append("曾用")
+    return "、".join(tags)
+
+
+def show_available(e: dict, cache: dict, history: dict) -> list:
+    ent = e["ent"]
+    pin, up = ent.get("version"), ent.get("upstream")
+    c = cache.get(up) or {}
+    vs = list(c.get("versions") or [])
+    hist = set(history.get(e["key"], []))
+    for v in sorted(hist | ({pin} if pin else set()), key=lambda x: ver_key(x) or (), reverse=True):
+        if v not in vs:
+            vs.append(v)
+    vs.sort(key=lambda x: ver_key(x) or (), reverse=True)
+    local = {v for x in local_versions(e).values() for v in x}
+    print(f"\n{e['id']}（{e['where']}）  固定 {pin or '—'}" + (f"  上游 {up}" if up else "  不追蹤上游")
+          + (f"  查詢於 {c['checked_at'][:10]}" if c.get("checked_at") else ""))
+    if ent.get("version_note"):
+        print(f"    {ent['version_note']}")
+    for i, v in enumerate(vs, 1):
+        t = version_tags(v, pin, c.get("latest"), local, hist)
+        print(f"  {i:>2}. {v:<14}{t}")
+    if not vs:
+        print("    （沒有可選的版本）")
+    return vs
+
+
+def cmd_pick(uniq: list, cache: dict, history: dict, note: str):
+    if not sys.stdin.isatty():
+        die("--pick 需要互動終端機；非互動請用 --bump <id> --to <版本>")
+    for i, e in enumerate(uniq, 1):
+        c = cache.get(e["ent"].get("upstream")) or {}
+        mark = "  ← 有新版" if is_newer(c.get("latest"), e["ent"].get("version")) else ""
+        print(f"{i:>2}. {e['id']:<46} {e['ent'].get('version') or '—':<10}{mark}")
+    s = input("\n要調整哪一個？（編號，Enter 離開）").strip()
+    if not s:
+        return
+    if not s.isdigit() or not 1 <= int(s) <= len(uniq):
+        die("編號不對")
+    e = uniq[int(s) - 1]
+    vs = show_available(e, cache, history)
+    s = input("\n選版本（編號或直接輸入版本號，Enter 取消）").strip()
+    if not s:
+        return
+    v = vs[int(s) - 1] if s.isdigit() and 1 <= int(s) <= len(vs) else s
+    why = input("說明（寫進 CHANGELOG，可留空）").strip() or note
+    bump_external([e], v, why, {})
+
+
 def cmd_versions(a):
     entries = external_entries()
     if a.ids:
@@ -1868,6 +1988,22 @@ def cmd_versions(a):
         if not entries:
             die(f"找不到：{', '.join(a.ids)}（可用 id、plugin 名稱或組合包名稱）")
     uniq = list({e["key"]: e for e in entries}.values())
+    if a.available or a.pick:
+        cache = refresh_available(uniq, quiet=a.quiet) if (a.save or a.pick or a.available) else read_json(AVAILABLE_CACHE)
+        if a.save:
+            write_json(AVAILABLE_CACHE, cache)
+            if not a.quiet:
+                print(f"✓ 可選版本寫入 {AVAILABLE_CACHE.relative_to(HUB_ROOT)}（看板會讀這個檔）")
+        history = changelog_history()
+        if a.pick:
+            cmd_pick(uniq, cache, history, a.note or "")
+            return
+        if a.quiet:
+            return
+        for e in uniq:
+            show_available(e, cache, history)
+        print("\n換版本：skillctl versions --bump <id> --to <版本>，或 skillctl versions --pick 互動挑選")
+        return
     need_up = a.check or a.bump_all or (a.bump and not a.to)
     latest, errs = {}, {}
     if need_up:
@@ -2097,8 +2233,13 @@ def build_report(days: int) -> dict:
         g["sessions"].add(r.get("session"))
     usage = [{"skill": k[0], "version": k[1], "team": k[2], "project": k[3], "agent": k[4], "source": k[5], "day": k[6],
               "count": g["count"], "errors": g["errors"], "sessions": len(g["sessions"])} for k, g in sorted(agg.items(), key=lambda x: x[0][6])]
+    ext = {}
+    for e in {x["key"]: x for x in external_entries()}.values():
+        vs = sorted({v for x in local_versions(e).values() for v in x})
+        if vs:
+            ext[e["key"]] = vs
     return {"schema": 1, "reporter": reporter_id(), "generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-            "days": days, "projects": projects, "usage": usage}
+            "days": days, "projects": projects, "usage": usage, "external_versions": ext}
 
 
 def _pr_with_files(branch: str, files: dict, title: str, body: str) -> str:
@@ -2197,7 +2338,28 @@ def collect_dashboard(days: int, local: bool) -> dict:
                          "extends": d.get("extends", [])} for b, d in all_bundles().items()],
             "required_plugins": [ap if isinstance(ap, str) else ap["id"] for ap in hub.get("agent_plugins", [])
                                  if isinstance(ap, str) or ap.get("required")],
-            "external_scans": ext, "promotion": hub.get("promotion", {})}
+            "external_scans": ext, "promotion": hub.get("promotion", {}),
+            "external_versions": versions_dashboard(reports, scans)}
+
+
+def versions_dashboard(reports: list, scans: dict) -> list:
+    """看板的「外部版本」：固定版本、上游可選版本（plugins/available-versions.json）、曾用版本、成員本機版本分布。"""
+    cache, history = read_json(AVAILABLE_CACHE), changelog_history()
+    rows = []
+    for e in {x["key"]: x for x in external_entries()}.values():
+        ent = e["ent"]
+        c = cache.get(ent.get("upstream")) or {}
+        installed = {}
+        for r in reports:
+            for v in (r.get("external_versions") or {}).get(e["key"], []):
+                installed[v] = installed.get(v, 0) + 1
+        rows.append({"key": e["key"], "id": e["id"], "kind": e["kind"], "bundle": e["where"],
+                     "tier": read_json(e["file"]).get("tier", "always-on" if e["where"] == "hub" else "domain"),
+                     "version": ent.get("version"), "upstream": ent.get("upstream"), "homepage": ent.get("homepage"),
+                     "note": ent.get("version_note"), "latest": c.get("latest"), "available": c.get("versions", []),
+                     "checked_at": c.get("checked_at"), "history": history.get(e["key"], []), "installed": installed,
+                     "rescan": (scans.get(e["key"]) or {}).get("rescan")})
+    return rows
 
 
 def cmd_dashboard(a):
@@ -2309,6 +2471,10 @@ def main(argv=None):
     x.add_argument("--bump-all", action="store_true", help="所有有新版的都更新")
     x.add_argument("--note", help="寫進 plugins/CHANGELOG.md 的說明")
     x.add_argument("--keys-out", help="把更新過的項目（tool:/plugin: key）寫到這個檔案，給 CI 接著掃描")
+    x.add_argument("--available", action="store_true", help="列出每個項目上游可選的版本（標出目前固定、最新、本機、曾用）")
+    x.add_argument("--pick", action="store_true", help="互動挑選：選項目 → 選版本 → 更新並寫 CHANGELOG")
+    x.add_argument("--save", action="store_true", help="和 --available 一起用：把可選版本存到 plugins/available-versions.json 給看板")
+    x.add_argument("--quiet", action="store_true")
     x.add_argument("--json", action="store_true")
     x.set_defaults(fn=cmd_versions)
 

@@ -4,7 +4,7 @@
   "agent_plugins": [
     {
       "id": "ui-ux-pro-max@ui-ux-pro-max-skill",
-      "version": "2.13.0",
+      "version": "2.15.0",
       "upstream": "github:nextlevelbuilder/ui-ux-pro-max-skill",
       "license": "MIT",
       "homepage": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
