@@ -1,6 +1,11 @@
 # 外部 plugin／工具版本紀錄
 
 ## 2026-11-30
+- 新增三個選用組合包（domain，不在 starter），2026-11-30 用 SkillSpector 靜態掃描：
+  - `plugin:ponytail@ponytail` 5.3.3，組合包 `ponytail`：0/100 SAFE
+  - `tool:caveman` 5.1.0，組合包 `caveman`：只裝 skill（caveman、ultracave、megacave），不裝 CLI／proxy；`skills/caveman` 0/100 SAFE（整個 repo 100/100，見組合包 warning）
+  - `tool:idea-hunt` 2.0.0（固定 commit bbfa2a79），組合包 `idea-hunt`：24/100 CAUTION，2 個誤判，低於門檻
+- ponytail 和 caveman 同屬 `output-style` 類，同時開 `tools`／`doctor` 會警告
 - `plugin:superpowers@superpowers-marketplace` 7.0.0 → 7.0.2：使用者要求一起升級
 - `plugin:cloudflare@cloudflare` 1.0.0 → 1.0.4：使用者要求一起升級
 - `plugin:impeccable@impeccable` 4.1.1 → 4.12.0：使用者要求一起升級

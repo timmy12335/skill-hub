@@ -1,0 +1,25 @@
+{
+  "description": "idea-hunt：用證據找 AI 能取代、而且已經有人付錢的痛點工作流程，7 個階段逐一淘汰（找痛點 → 候選 → 淘汰門檻 → 需求驗證 → 付費意願 → 建置藍圖）。給 PM／業務找題目與驗證點子，工程專案不需要。",
+  "tier": "domain",
+  "tools": [
+    {
+      "id": "idea-hunt",
+      "license": "MIT",
+      "version": "2.0.0",
+      "version_note": "上游只有一個 SKILL.md、沒有 release tag，安裝指令固定在 2026-10-27 的 commit bbfa2a79（SKILL.md 內標 2.0.0）。要更新時改安裝指令裡的 commit，並重新掃描。",
+      "homepage": "https://github.com/ANVEAI/idea-hunt-skill",
+      "scan": "https://github.com/ANVEAI/idea-hunt-skill/tree/bbfa2a79f00f1acddf53d313fcc9a0a68f74c92f",
+      "check": null,
+      "install": {
+        "claude": "npx -y skills@latest add https://github.com/ANVEAI/idea-hunt-skill/tree/bbfa2a79f00f1acddf53d313fcc9a0a68f74c92f --skill idea-hunt --agent claude-code --yes",
+        "codex": "npx -y skills@latest add https://github.com/ANVEAI/idea-hunt-skill/tree/bbfa2a79f00f1acddf53d313fcc9a0a68f74c92f --skill idea-hunt --agent codex --yes",
+        "cursor": "npx -y skills@latest add https://github.com/ANVEAI/idea-hunt-skill/tree/bbfa2a79f00f1acddf53d313fcc9a0a68f74c92f --skill idea-hunt --agent cursor --yes"
+      },
+      "skills": [
+        "idea-hunt"
+      ],
+      "warning": "SKILL.md 的 allowed-tools 開了 Bash、Write、Edit，對研究類 skill 偏寬；只要找題目時，可把裝好的 SKILL.md 改成 WebSearch, WebFetch, Read, AskUserQuestion。它會叫用 last30days（找近 30 天的抱怨）和 office-hours（需求驗證六問）兩個 skill，hub 沒有收，沒裝時第 1、4 階段改用一般網路搜尋。上游只有 4 個 commit、2026-10-27 後沒更新。安全掃描（SkillSpector 靜態）24/100 CAUTION，2 個發現都是誤判（SKILL.md 結尾的 HTML changelog 註解、README 的 git clone 安裝指令），低於門檻不需 accept。",
+      "usage": "說「idea-hunt 小型律所的客戶接案流程」或「幫我找一個 AI 能做、有人付錢的題目」"
+    }
+  ]
+}

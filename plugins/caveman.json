@@ -1,0 +1,28 @@
+{
+  "description": "Caveman 精簡語氣：回答先講結論、去掉客套與重述，程式碼、指令、路徑、錯誤訊息一字不改。只收 skill（caveman、ultracave、megacave），不收 caveman CLI／proxy。選用，不在 starter。",
+  "tier": "domain",
+  "tools": [
+    {
+      "id": "caveman",
+      "group": "output-style",
+      "license": "Apache-2.0",
+      "version": "5.1.0",
+      "upstream": "github:JuliusBrussee/caveman",
+      "homepage": "https://github.com/JuliusBrussee/caveman",
+      "scan": "https://github.com/JuliusBrussee/caveman/tree/v{version}/skills/caveman",
+      "check": null,
+      "install": {
+        "claude": "npx -y skills@latest add https://github.com/JuliusBrussee/caveman/tree/v{version}/skills --skill caveman --skill ultracave --skill megacave --agent claude-code --yes",
+        "codex": "npx -y skills@latest add https://github.com/JuliusBrussee/caveman/tree/v{version}/skills --skill caveman --skill ultracave --skill megacave --agent codex --yes",
+        "cursor": "npx -y skills@latest add https://github.com/JuliusBrussee/caveman/tree/v{version}/skills --skill caveman --skill ultracave --skill megacave --agent cursor --yes"
+      },
+      "skills": [
+        "caveman",
+        "ultracave",
+        "megacave"
+      ],
+      "warning": "只裝 skill，不要照 caveman README 跑 `npx @caveman-ai/cli`、install.sh 或裝它的 Claude Code plugin：那套會在本機架 proxy 經手所有模型 API 流量並改寫工具輸出、CLI 預設開使用統計（要 `caveman telemetry off` 或 DO_NOT_TRACK=1）、Auto 模型路由會把提問內容送到 Caveman Cloud。整個 repo 靜態掃描 100/100 DO_NOT_INSTALL（主要是 caveman-compress 會呼叫 subprocess 並把檔案送去模型 API），所以 scan 只掃 skills/caveman（0/100 SAFE，2026-11-30，v5.1.0）。上游自己的實測只比單純要求「Answer concisely」多省約 3%（ultracave 約 35%）。和 ponytail 都是改輸出風格，只開一個；megacave 會用文言中文回答，團隊專案慎用。",
+      "usage": "輸入 /caveman 開啟（/caveman ultra 更精簡），說「stop caveman」或「normal mode」關閉"
+    }
+  ]
+}
