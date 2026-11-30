@@ -1,0 +1,44 @@
+# 公開 repo 防護：每次 push 與 PR 都掃金鑰與個資，找到就失敗。
+# - gitleaks：完整歷史（PR 只看 PR 的 commit），固定版本並驗證 checksum
+# - tools/check_public.py：個資、本機路徑、內網 IP 等 gitleaks 不管的東西
+name: public-safety
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 3 * * 1"   # 每週一再掃一次完整歷史，規則更新後也能抓到舊資料
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: "8.21.2"
+      GITLEAKS_SHA256: "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks (pinned + checksum)
+        run: |
+          curl -sSfL -o gl.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gl.tgz" | sha256sum -c -
+          tar xzf gl.tgz gitleaks && rm gl.tgz
+      - name: gitleaks
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then range="$BASE_SHA..$HEAD_SHA"; else range="--all"; fi
+          ./gitleaks git . --config .gitleaks.toml --redact --no-banner -v --log-opts="$range"
+      - name: Personal data / local paths (tracked files)
+        run: python3 tools/check_public.py --all
+      - name: Personal data / local paths (history)
+        run: python3 tools/check_public.py --history

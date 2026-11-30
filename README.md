@@ -349,3 +349,7 @@ skillctl demote api-review --to domain        # 降一層
 
 hook 只記錄：時間、skill 名稱、版本、觸發來源（agent / 使用者 `/指令`）、團隊名稱、session 與專案的雜湊值。
 不記錄 prompt 與檔案內容。設 `SKILLHUB_OTLP_ENDPOINT` 可另外送到 OpenTelemetry collector。
+
+## 公開 repo 安全
+
+這個 hub 是公開 repo，不能提交金鑰、個資或本機路徑。clone 後先執行 `git config core.hooksPath .githooks` 啟用 pre-commit 檢查；CI 的 `public-safety` 會用 gitleaks 與 `tools/check_public.py` 再擋一次。細節見 [CONTRIBUTING.md](CONTRIBUTING.md)。

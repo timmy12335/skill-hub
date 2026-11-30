@@ -2,3 +2,26 @@ __pycache__/
 *.draft
 evals/last_result.json
 feedback.done.jsonl
+
+# ---- 公開 repo：不要提交的本機與機敏檔案 ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets*.json
+*.local.json
+.skillhub.local.json
+.skillhub/
+.public-denylist
+skill-inventory*.md
+*inventory*.local.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -23,13 +23,13 @@ jobs:
       - name: Require version bump when a skill changes
         if: github.event_name == 'pull_request'
         run: |
-          git fetch origin "${{ github.base_ref }}" --depth=1
-          changed=$(git diff --name-only "origin/${{ github.base_ref }}" -- skills | cut -d/ -f2-3 | sort -u)
+          git fetch origin "$GITHUB_BASE_REF" --depth=1
+          changed=$(git diff --name-only "origin/$GITHUB_BASE_REF" -- skills | cut -d/ -f2-3 | sort -u)
           fail=0
           for s in $changed; do
             [ -f "skills/$s/SKILL.md" ] || continue
-            if git cat-file -e "origin/${{ github.base_ref }}:skills/$s/SKILL.md" 2>/dev/null; then
-              old=$(git show "origin/${{ github.base_ref }}:skills/$s/SKILL.md" | grep -m1 'version:' || true)
+            if git cat-file -e "origin/$GITHUB_BASE_REF:skills/$s/SKILL.md" 2>/dev/null; then
+              old=$(git show "origin/$GITHUB_BASE_REF:skills/$s/SKILL.md" | grep -m1 'version:' || true)
               new=$(grep -m1 'version:' "skills/$s/SKILL.md")
               if [ "$old" = "$new" ]; then echo "::error::skills/$s 有修改但 metadata.version 沒有更新"; fail=1; fi
             fi
@@ -40,9 +40,9 @@ jobs:
       - name: Require a CHANGELOG entry when a pinned external version changes
         if: github.event_name == 'pull_request'
         run: |
-          git fetch origin "${{ github.base_ref }}" --depth=1
-          if git diff "origin/${{ github.base_ref }}" -- plugins/*.json skillhub.json teams | grep -E '^[+-] *"version":' >/dev/null; then
-            git diff --name-only "origin/${{ github.base_ref }}" -- plugins/CHANGELOG.md | grep -q . \
+          git fetch origin "$GITHUB_BASE_REF" --depth=1
+          if git diff "origin/$GITHUB_BASE_REF" -- plugins/*.json skillhub.json teams | grep -E '^[+-] *"version":' >/dev/null; then
+            git diff --name-only "origin/$GITHUB_BASE_REF" -- plugins/CHANGELOG.md | grep -q . \
               || { echo "::error::外部 plugin／工具的 version 有改，但 plugins/CHANGELOG.md 沒有紀錄（用 skillctl versions --bump 會自動寫）"; exit 1; }
           fi
 
@@ -61,7 +61,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          for s in $(git diff --name-only "origin/${{ github.base_ref }}" -- skills/core skills/always-on | cut -d/ -f3 | sort -u); do
+          for s in $(git diff --name-only "origin/$GITHUB_BASE_REF" -- skills/core skills/always-on | cut -d/ -f3 | sort -u); do
             python3 tools/skillctl.py eval "$s"
           done
 
@@ -78,7 +78,9 @@ jobs:
       - id: c
         run: |
           dirs=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" -- skills \
-                 | cut -d/ -f1-3 | sort -u | while read d; do [ -f "$d/SKILL.md" ] && echo "$d"; done)
+                 | cut -d/ -f1-3 | sort -u | { grep -E '^skills/[a-z-]+/[A-Za-z0-9._-]+$' || true; } \
+                 | while read -r d; do if [ -f "$d/SKILL.md" ]; then echo "$d"; fi; done)
+          # 目錄名稱只允許安全字元：PR 來自 fork 時檔名是外部可控的，不能讓它變成 shell 指令
           echo "skills=$(echo $dirs)" >> "$GITHUB_OUTPUT"
           # adopt/<name> PR 只會有一個 skills/domain/<name>
           echo "adopt_path=$(echo "$dirs" | grep '^skills/domain/' | head -1)" >> "$GITHUB_OUTPUT"
@@ -103,14 +105,18 @@ jobs:
           if [ "$scanner" = cisco ]; then uv tool install cisco-ai-skill-scanner
           else uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git; fi
       - name: Scan changed skills (static)
+        env:
+          SKILLS: ${{ needs.changes.outputs.skills }}   # 走環境變數，不直接展開進 shell（避免指令注入）
         run: |
-          names=""; for d in ${{ needs.changes.outputs.skills }}; do names="$names $(basename "$d")"; done
+          names=""; for d in $SKILLS; do names="$names $(basename "$d")"; done
           python3 tools/skillctl.py scan $names
       - name: SARIF report
         if: always()
+        env:
+          SKILLS: ${{ needs.changes.outputs.skills }}
         run: |
           mkdir -p sarif
-          for d in ${{ needs.changes.outputs.skills }}; do
+          for d in $SKILLS; do
             n=$(basename "$d")
             if [ "$SCANNER" = cisco ]; then skill-scanner scan "$d" --policy low-noise --lenient --format sarif --output-sarif "sarif/$n.sarif" || true
             else skillspector scan "$d" --no-llm --format sarif --output "sarif/$n.sarif" || true; fi

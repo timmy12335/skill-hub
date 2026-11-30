@@ -179,7 +179,7 @@ def cmd_new(a):
     for f in dest.rglob("*"):
         if f.is_file():
             t = f.read_text(encoding="utf-8")
-            t = t.replace("{{name}}", a.name).replace("{{owner}}", a.owner or os.environ.get("USER", "me"))
+            t = t.replace("{{name}}", a.name).replace("{{owner}}", a.owner or git_owner())
             t = t.replace("{{tier}}", a.tier).replace("{{date}}", dt.date.today().isoformat())
             f.write_text(t, encoding="utf-8")
     print(f"✓ 已建立 {dest.relative_to(HUB_ROOT)}")
@@ -1313,8 +1313,17 @@ def unmanaged_skills(project: Path, lock: dict | None = None) -> list:
 
 
 def git_owner() -> str:
-    r = subprocess.run(["git", "config", "user.name"], capture_output=True, text=True)
-    return (r.stdout.strip() or os.environ.get("USER", "me")).replace(" ", "-").lower()
+    """寫進 SKILL.md、scan-results.json 的負責人。hub 是公開 repo，不用本機帳號（$USER）或 git user.name（常是真名），
+    依序取 SKILLHUB_OWNER、GitHub 帳號（gh）、git config github.user，都沒有就填 unassigned。"""
+    who = os.environ.get("SKILLHUB_OWNER", "").strip()
+    if not who and shutil.which("gh"):
+        try:
+            who = subprocess.run(["gh", "api", "user", "--jq", ".login"], capture_output=True, text=True, timeout=10).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            who = ""
+    if not who:
+        who = subprocess.run(["git", "config", "github.user"], capture_output=True, text=True).stdout.strip()
+    return (who or "unassigned").replace(" ", "-").lower()
 
 
 def normalize_skill_md(path: Path, name: str, owner: str):
