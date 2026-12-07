@@ -4,7 +4,7 @@
   "agent_plugins": [
     {
       "id": "postman@claude-plugins-official",
-      "version": "2.6.0",
+      "version": "2.7.1",
       "upstream": "github:postmanlabs/postman-plugin",
       "license": "見 homepage",
       "homepage": "https://github.com/postmanlabs/postman-plugin",

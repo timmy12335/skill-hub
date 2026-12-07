@@ -56,5 +56,471 @@
     ],
     "scanned_at": "2026-11-30T16:44:34+00:00",
     "accepted": null
+  },
+  "tool:graphify": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL",
+    "blocked": true,
+    "complete": false,
+    "version": null,
+    "error": null,
+    "scanner": "skillspector",
+    "pinned": "0.9.127",
+    "target": "https:/github.com/Graphify-Labs/graphify",
+    "issues": [
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "graphify/SKILL.md",
+        "line": 431
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "graphify/SKILL.md",
+        "line": 642
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "graphify/SKILL.md",
+        "line": 717
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "graphify/SKILL.md",
+        "line": 719
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "graphify/SKILL.md",
+        "line": 836
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "graphify/references/extraction-spec.md",
+        "line": 13
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "graphify/references/update.md",
+        "line": 221
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "graphify/SKILL.md",
+        "line": 56
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "graphify/SKILL.md",
+        "line": 58
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "graphify/SKILL.md",
+        "line": 60
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "graphify/SKILL.md",
+        "line": 78
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "graphify/SKILL.md",
+        "line": 94
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "graphify/SKILL.md",
+        "line": 171
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "graphify/references/add-watch.md",
+        "line": 27
+      }
+    ],
+    "scanned_at": "2026-12-07T09:57:53+00:00",
+    "accepted": null
+  },
+  "plugin:impeccable@impeccable": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL",
+    "blocked": true,
+    "complete": false,
+    "version": null,
+    "error": null,
+    "scanner": "skillspector",
+    "pinned": "4.13.1",
+    "target": "https:/github.com/pbakaus/impeccable",
+    "issues": [
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "impeccable/SKILL.md",
+        "line": 56
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "impeccable/SKILL.md",
+        "line": 67
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "impeccable/reference/animate.md",
+        "line": 92
+      },
+      {
+        "category": "Memory Poisoning",
+        "severity": "HIGH",
+        "file": "impeccable/reference/colorize.md",
+        "line": 23
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "impeccable/reference/critique.md",
+        "line": 271
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "impeccable/reference/degraded/finish-reviewer.md",
+        "line": 10
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "impeccable/reference/degraded/finish-reviewer.md",
+        "line": 22
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "impeccable/reference/foundations.md",
+        "line": 40
+      },
+      {
+        "category": "Agent Snooping",
+        "severity": "HIGH",
+        "file": "impeccable/reference/hooks.md",
+        "line": 17
+      },
+      {
+        "category": "Agent Snooping",
+        "severity": "HIGH",
+        "file": "impeccable/reference/hooks.md",
+        "line": 115
+      },
+      {
+        "category": "Memory Poisoning",
+        "severity": "HIGH",
+        "file": "impeccable/reference/mode-operate.md",
+        "line": 15
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "impeccable/reference/new-work.md",
+        "line": 105
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "impeccable/scripts/live-browser.js",
+        "line": 8406
+      },
+      {
+        "category": "MCP Least Privilege",
+        "severity": "MEDIUM",
+        "file": "impeccable/SKILL.md",
+        "line": 1
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/audit.md",
+        "line": 146
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/audit.native.md",
+        "line": 139
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/critique-rubric.md",
+        "line": 377
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/degraded/documenter.md",
+        "line": 12
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/document.md",
+        "line": 413
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/new-work.md",
+        "line": 50
+      }
+    ],
+    "scanned_at": "2026-12-07T09:59:27+00:00",
+    "accepted": null
+  },
+  "plugin:postman@claude-plugins-official": {
+    "score": 77,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL",
+    "blocked": true,
+    "complete": false,
+    "version": null,
+    "error": null,
+    "scanner": "skillspector",
+    "pinned": "2.7.1",
+    "target": "https:/github.com/postmanlabs/postman-plugin",
+    "issues": [
+      {
+        "category": "Data Exfiltration",
+        "severity": "HIGH",
+        "file": "api-engineer/SKILL.md",
+        "line": 68
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "api-mocking/SKILL.md",
+        "line": 165
+      },
+      {
+        "category": "Supply Chain",
+        "severity": "HIGH",
+        "file": "cli-install/SKILL.md",
+        "line": 16
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "cli-install/SKILL.md",
+        "line": 16
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "performance-testing/SKILL.md",
+        "line": 90
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "performance-testing/SKILL.md",
+        "line": 94
+      },
+      {
+        "category": "Prompt Injection",
+        "severity": "HIGH",
+        "file": "performance-testing/references/readyapi-import/script-translation.md",
+        "line": 15
+      },
+      {
+        "category": "YARA Match",
+        "severity": "HIGH",
+        "file": "performance-testing/references/readyapi-import/script-translation.md",
+        "line": 15
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "postman-mcp-server/references/mock.md",
+        "line": 80
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "postman-mcp-server/references/test.md",
+        "line": 50
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "MEDIUM",
+        "file": "api-discovery/SKILL.md",
+        "line": 35
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "MEDIUM",
+        "file": "api-discovery/reference/orbit.md",
+        "line": 19
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "MEDIUM",
+        "file": "api-discovery/reference/orbit.md",
+        "line": 25
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "MEDIUM",
+        "file": "api-discovery/reference/orbit.md",
+        "line": 19
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "api-testing/SKILL.md",
+        "line": 54
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "application-testing/SKILL.md",
+        "line": 13
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "application-testing/SKILL.md",
+        "line": 72
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "MEDIUM",
+        "file": "collection-schema-v3/reference/http.md",
+        "line": 100
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "MEDIUM",
+        "file": "collection-schema-v3/reference/http.md",
+        "line": 317
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "collection-schema-v3/reference/other_protocols.md",
+        "line": 158
+      }
+    ],
+    "scanned_at": "2026-12-07T09:59:47+00:00",
+    "accepted": null
+  },
+  "plugin:pstack@cursor-plugins": {
+    "score": 51,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL",
+    "blocked": true,
+    "complete": false,
+    "version": null,
+    "error": null,
+    "scanner": "skillspector",
+    "pinned": "0.15.51",
+    "target": "https:/github.com/cursor/plugins/tree/main/pstack",
+    "issues": [
+      {
+        "category": "Memory Poisoning",
+        "severity": "HIGH",
+        "file": "create-verification-skill/references/feature-map-example/README.md",
+        "line": 47
+      },
+      {
+        "category": "Supply Chain",
+        "severity": "HIGH",
+        "file": "make-bot-ui/SKILL.md",
+        "line": 89
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "make-bot-ui/SKILL.md",
+        "line": 89
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "poteto-mode/playbooks/autopilot-full.md",
+        "line": 8
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "automate-me/SKILL.md",
+        "line": 55
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "MEDIUM",
+        "file": "make-bot-ui/SKILL.md",
+        "line": 89
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "MEDIUM",
+        "file": "make-bot-ui/SKILL.md",
+        "line": 95
+      },
+      {
+        "category": "MCP Least Privilege",
+        "severity": "MEDIUM",
+        "file": "poteto-mode/SKILL.md",
+        "line": 1
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "poteto-mode/SKILL.md",
+        "line": 76
+      },
+      {
+        "category": "Rogue Agent",
+        "severity": "MEDIUM",
+        "file": "setup-pstack/SKILL.md",
+        "line": 8
+      },
+      {
+        "category": "Rogue Agent",
+        "severity": "MEDIUM",
+        "file": "setup-pstack/SKILL.md",
+        "line": 48
+      },
+      {
+        "category": "Supply Chain",
+        "severity": "LOW",
+        "file": "poteto-mode/scripts/package.json",
+        "line": 13
+      },
+      {
+        "category": "Supply Chain",
+        "severity": "LOW",
+        "file": "poteto-mode/scripts/package.json",
+        "line": 14
+      }
+    ],
+    "scanned_at": "2026-12-07T10:00:03+00:00",
+    "accepted": null
   }
 }

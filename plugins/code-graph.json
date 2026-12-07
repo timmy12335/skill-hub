@@ -6,7 +6,7 @@
       "id": "graphify",
       "group": "code-graph",
       "license": "Apache-2.0",
-      "version": "0.9.123",
+      "version": "0.9.127",
       "upstream": "pypi:graphifyy",
       "homepage": "https://github.com/Graphify-Labs/graphify",
       "check": "graphify",

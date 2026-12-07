@@ -1,5 +1,11 @@
 # 外部 plugin／工具版本紀錄
 
+## 2026-12-07
+- `tool:graphify` 0.9.123 → 0.9.127：上游新版（每週自動檢查）
+- `plugin:impeccable@impeccable` 4.12.0 → 4.13.1：上游新版（每週自動檢查）
+- `plugin:postman@claude-plugins-official` 2.6.0 → 2.7.1：上游新版（每週自動檢查）
+- `plugin:pstack@cursor-plugins` 0.15.49 → 0.15.51：上游新版（每週自動檢查）
+
 ## 2026-11-30
 - 新增三個選用組合包（domain，不在 starter），2026-11-30 用 SkillSpector 靜態掃描：
   - `plugin:ponytail@ponytail` 5.3.3，組合包 `ponytail`：0/100 SAFE
