@@ -6,7 +6,7 @@
   "agent_plugins": [
     {
       "id": "pstack@cursor-plugins",
-      "version": "0.15.49",
+      "version": "0.15.51",
       "upstream": "github:cursor/plugins/pstack/.cursor-plugin/plugin.json",
       "marketplace": {
         "name": "cursor-plugins",

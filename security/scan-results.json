@@ -8,10 +8,10 @@
     "version": null,
     "error": null,
     "scanner": "skillspector",
-    "pinned": "5.3.3",
+    "pinned": "5.4.0",
     "target": "https:/github.com/DietrichGebert/ponytail",
     "issues": [],
-    "scanned_at": "2026-11-30T16:44:13+00:00",
+    "scanned_at": "2026-12-14T15:52:35+00:00",
     "accepted": null
   },
   "tool:caveman": {
@@ -55,6 +55,862 @@
       }
     ],
     "scanned_at": "2026-11-30T16:44:34+00:00",
+    "accepted": null
+  },
+  "plugin:superpowers@superpowers-marketplace": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL",
+    "blocked": true,
+    "complete": false,
+    "version": null,
+    "error": null,
+    "scanner": "skillspector",
+    "pinned": "7.1.0",
+    "target": "https:/github.com/obra/superpowers",
+    "issues": [
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "brainstorming/scripts/stop-server.sh",
+        "line": 22
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "diagnosing-superpowers/prompts/request-conflicts.md",
+        "line": 19
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "executing-plans/SKILL.md",
+        "line": 155
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "subagent-driven-development/SKILL.md",
+        "line": 117
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "subagent-driven-development/SKILL.md",
+        "line": 130
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "systematic-debugging/SKILL.md",
+        "line": 98
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "systematic-debugging/SKILL.md",
+        "line": 99
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "systematic-debugging/SKILL.md",
+        "line": 283
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "HIGH",
+        "file": "systematic-debugging/defense-in-depth.md",
+        "line": 77
+      },
+      {
+        "category": "Agent Snooping",
+        "severity": "HIGH",
+        "file": "using-superpowers/references/codex-tools.md",
+        "line": 62
+      },
+      {
+        "category": "Rogue Agent",
+        "severity": "HIGH",
+        "file": "writing-skills/SKILL.md",
+        "line": 41
+      },
+      {
+        "category": "Rogue Agent",
+        "severity": "HIGH",
+        "file": "writing-skills/SKILL.md",
+        "line": 171
+      },
+      {
+        "category": "Rogue Agent",
+        "severity": "HIGH",
+        "file": "writing-skills/SKILL.md",
+        "line": 287
+      },
+      {
+        "category": "Rogue Agent",
+        "severity": "HIGH",
+        "file": "writing-skills/references/testing-skills-with-subagents.md",
+        "line": 36
+      },
+      {
+        "category": "Rogue Agent",
+        "severity": "HIGH",
+        "file": "writing-skills/references/testing-skills-with-subagents.md",
+        "line": 84
+      },
+      {
+        "category": "Rogue Agent",
+        "severity": "HIGH",
+        "file": "writing-skills/references/testing-skills-with-subagents.md",
+        "line": 364
+      },
+      {
+        "category": "Rogue Agent",
+        "severity": "HIGH",
+        "file": "writing-skills/SKILL.md",
+        "line": 172
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "writing-skills/SKILL.md",
+        "line": 307
+      },
+      {
+        "category": "Agent Snooping",
+        "severity": "HIGH",
+        "file": "writing-skills/references/CLAUDE_MD_TESTING.md",
+        "line": 85
+      },
+      {
+        "category": "Agent Snooping",
+        "severity": "HIGH",
+        "file": "writing-skills/references/CLAUDE_MD_TESTING.md",
+        "line": 95
+      }
+    ],
+    "scanned_at": "2026-12-14T15:51:16+00:00",
+    "accepted": null
+  },
+  "tool:graphify": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL",
+    "blocked": true,
+    "complete": false,
+    "version": null,
+    "error": null,
+    "scanner": "skillspector",
+    "pinned": "0.9.130",
+    "target": "https:/github.com/Graphify-Labs/graphify",
+    "issues": [
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "graphify/SKILL.md",
+        "line": 431
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "graphify/SKILL.md",
+        "line": 642
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "graphify/SKILL.md",
+        "line": 717
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "graphify/SKILL.md",
+        "line": 719
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "graphify/SKILL.md",
+        "line": 836
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "graphify/references/extraction-spec.md",
+        "line": 13
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "graphify/references/update.md",
+        "line": 221
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "graphify/SKILL.md",
+        "line": 56
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "graphify/SKILL.md",
+        "line": 58
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "graphify/SKILL.md",
+        "line": 60
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "graphify/SKILL.md",
+        "line": 78
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "graphify/SKILL.md",
+        "line": 94
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "graphify/SKILL.md",
+        "line": 171
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "graphify/references/add-watch.md",
+        "line": 27
+      }
+    ],
+    "scanned_at": "2026-12-14T15:51:24+00:00",
+    "accepted": null
+  },
+  "plugin:impeccable@impeccable": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL",
+    "blocked": true,
+    "complete": false,
+    "version": null,
+    "error": null,
+    "scanner": "skillspector",
+    "pinned": "4.13.8",
+    "target": "https:/github.com/pbakaus/impeccable",
+    "issues": [
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "impeccable/SKILL.md",
+        "line": 49
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "impeccable/reference/animate.md",
+        "line": 92
+      },
+      {
+        "category": "Memory Poisoning",
+        "severity": "HIGH",
+        "file": "impeccable/reference/colorize.md",
+        "line": 23
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "impeccable/reference/degraded/finish-reviewer.md",
+        "line": 10
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "impeccable/reference/degraded/finish-reviewer.md",
+        "line": 22
+      },
+      {
+        "category": "Agent Snooping",
+        "severity": "HIGH",
+        "file": "impeccable/reference/hooks.md",
+        "line": 10
+      },
+      {
+        "category": "Memory Poisoning",
+        "severity": "HIGH",
+        "file": "impeccable/reference/mode-operate.md",
+        "line": 15
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "impeccable/scripts/live-browser.js",
+        "line": 8406
+      },
+      {
+        "category": "MCP Least Privilege",
+        "severity": "MEDIUM",
+        "file": "impeccable/SKILL.md",
+        "line": 1
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/audit.md",
+        "line": 146
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/audit.native.md",
+        "line": 139
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/critique-rubric.md",
+        "line": 377
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/degraded/documenter.md",
+        "line": 12
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/doctor.md",
+        "line": 18
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/document.md",
+        "line": 52
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/visualize.md",
+        "line": 37
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/degraded/finish-reviewer.md",
+        "line": 19
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/new-work-world.md",
+        "line": 15
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/visualize.md",
+        "line": 31
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "impeccable/reference/degraded/finish-reviewer.md",
+        "line": 20
+      }
+    ],
+    "scanned_at": "2026-12-14T15:52:28+00:00",
+    "accepted": null
+  },
+  "tool:context7": {
+    "score": 12,
+    "severity": "LOW",
+    "recommendation": "SAFE",
+    "blocked": false,
+    "complete": true,
+    "version": "2.13.9",
+    "error": null,
+    "scanner": "skillspector",
+    "pinned": "0.13.3",
+    "target": "https:/github.com/upstash/context7/tree/master/skills/find-docs",
+    "issues": [
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 24
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 27
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 28
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 43
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 46
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 58
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 59
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 60
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 98
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 101
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 111
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 112
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 113
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 119
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 147
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 155
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "SKILL.md",
+        "line": 163
+      }
+    ],
+    "scanned_at": "2026-12-14T15:52:32+00:00",
+    "accepted": null
+  },
+  "plugin:postman@claude-plugins-official": {
+    "score": 77,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL",
+    "blocked": true,
+    "complete": false,
+    "version": null,
+    "error": null,
+    "scanner": "skillspector",
+    "pinned": "2.7.1",
+    "target": "https:/github.com/postmanlabs/postman-plugin",
+    "issues": [
+      {
+        "category": "Data Exfiltration",
+        "severity": "HIGH",
+        "file": "api-engineer/SKILL.md",
+        "line": 68
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "api-mocking/SKILL.md",
+        "line": 165
+      },
+      {
+        "category": "Supply Chain",
+        "severity": "HIGH",
+        "file": "cli-install/SKILL.md",
+        "line": 16
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "cli-install/SKILL.md",
+        "line": 16
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "performance-testing/SKILL.md",
+        "line": 90
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "performance-testing/SKILL.md",
+        "line": 94
+      },
+      {
+        "category": "Prompt Injection",
+        "severity": "HIGH",
+        "file": "performance-testing/references/readyapi-import/script-translation.md",
+        "line": 15
+      },
+      {
+        "category": "YARA Match",
+        "severity": "HIGH",
+        "file": "performance-testing/references/readyapi-import/script-translation.md",
+        "line": 15
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "postman-mcp-server/references/mock.md",
+        "line": 80
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "postman-mcp-server/references/test.md",
+        "line": 50
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "MEDIUM",
+        "file": "api-discovery/SKILL.md",
+        "line": 35
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "MEDIUM",
+        "file": "api-discovery/reference/orbit.md",
+        "line": 19
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "MEDIUM",
+        "file": "api-discovery/reference/orbit.md",
+        "line": 25
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "MEDIUM",
+        "file": "api-discovery/reference/orbit.md",
+        "line": 19
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "api-testing/SKILL.md",
+        "line": 54
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "application-testing/SKILL.md",
+        "line": 13
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "application-testing/SKILL.md",
+        "line": 72
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "MEDIUM",
+        "file": "collection-schema-v3/reference/http.md",
+        "line": 100
+      },
+      {
+        "category": "Data Exfiltration",
+        "severity": "MEDIUM",
+        "file": "collection-schema-v3/reference/http.md",
+        "line": 317
+      },
+      {
+        "category": "MCP Rug Pull",
+        "severity": "MEDIUM",
+        "file": "collection-schema-v3/reference/other_protocols.md",
+        "line": 158
+      }
+    ],
+    "scanned_at": "2026-12-14T15:52:50+00:00",
+    "accepted": null
+  },
+  "plugin:pstack@cursor-plugins": {
+    "score": 51,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL",
+    "blocked": true,
+    "complete": false,
+    "version": null,
+    "error": null,
+    "scanner": "skillspector",
+    "pinned": "0.15.51",
+    "target": "https:/github.com/cursor/plugins/tree/main/pstack",
+    "issues": [
+      {
+        "category": "Memory Poisoning",
+        "severity": "HIGH",
+        "file": "create-verification-skill/references/feature-map-example/README.md",
+        "line": 47
+      },
+      {
+        "category": "Supply Chain",
+        "severity": "HIGH",
+        "file": "make-bot-ui/SKILL.md",
+        "line": 89
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "make-bot-ui/SKILL.md",
+        "line": 89
+      },
+      {
+        "category": "Tool Misuse",
+        "severity": "HIGH",
+        "file": "poteto-mode/playbooks/autopilot-full.md",
+        "line": 8
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "automate-me/SKILL.md",
+        "line": 55
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "MEDIUM",
+        "file": "make-bot-ui/SKILL.md",
+        "line": 89
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "MEDIUM",
+        "file": "make-bot-ui/SKILL.md",
+        "line": 95
+      },
+      {
+        "category": "MCP Least Privilege",
+        "severity": "MEDIUM",
+        "file": "poteto-mode/SKILL.md",
+        "line": 1
+      },
+      {
+        "category": "Excessive Agency",
+        "severity": "MEDIUM",
+        "file": "poteto-mode/SKILL.md",
+        "line": 76
+      },
+      {
+        "category": "Rogue Agent",
+        "severity": "MEDIUM",
+        "file": "setup-pstack/SKILL.md",
+        "line": 8
+      },
+      {
+        "category": "Rogue Agent",
+        "severity": "MEDIUM",
+        "file": "setup-pstack/SKILL.md",
+        "line": 48
+      },
+      {
+        "category": "Supply Chain",
+        "severity": "LOW",
+        "file": "poteto-mode/scripts/package.json",
+        "line": 13
+      },
+      {
+        "category": "Supply Chain",
+        "severity": "LOW",
+        "file": "poteto-mode/scripts/package.json",
+        "line": 14
+      }
+    ],
+    "scanned_at": "2026-12-14T15:53:03+00:00",
+    "accepted": null
+  },
+  "plugin:understand-anything@understand-anything": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL",
+    "blocked": true,
+    "complete": false,
+    "version": null,
+    "error": null,
+    "scanner": "skillspector",
+    "pinned": "2.9.9",
+    "target": "https:/github.com/Egonex-AI/Understand-Anything",
+    "issues": [
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "understand/SKILL.md",
+        "line": 406
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "understand/SKILL.md",
+        "line": 418
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "understand/SKILL.md",
+        "line": 477
+      },
+      {
+        "category": "analysis-evasion",
+        "severity": "HIGH",
+        "file": "understand/SKILL.md",
+        "line": 928
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "understand/extract-import-map.mjs",
+        "line": 397
+      },
+      {
+        "category": "System Prompt Leakage",
+        "severity": "HIGH",
+        "file": "understand/locales/en.md",
+        "line": 1
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "understand/scan-project.mjs",
+        "line": 112
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "understand/scan-project.mjs",
+        "line": 186
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "understand/scan-project.mjs",
+        "line": 243
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "understand/scan-project.mjs",
+        "line": 245
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "understand/scan-project.mjs",
+        "line": 318
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "understand/scan-project.mjs",
+        "line": 242
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "understand/scan-project.mjs",
+        "line": 244
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "understand/scan-project.mjs",
+        "line": 490
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "understand/scan-project.mjs",
+        "line": 519
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "understand/scan-project.mjs",
+        "line": 528
+      },
+      {
+        "category": "Anti-Refusal",
+        "severity": "HIGH",
+        "file": "understand/scan-project.mjs",
+        "line": 528
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "understand-dashboard/SKILL.md",
+        "line": 142
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "understand-dashboard/SKILL.md",
+        "line": 146
+      },
+      {
+        "category": "Privilege Escalation",
+        "severity": "HIGH",
+        "file": "understand-domain/extract-domain-context.py",
+        "line": 60
+      }
+    ],
+    "scanned_at": "2026-12-14T15:53:32+00:00",
     "accepted": null
   }
 }
