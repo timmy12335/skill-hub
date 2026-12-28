@@ -5,7 +5,7 @@
     {
       "id": "ponytail@ponytail",
       "group": "output-style",
-      "version": "5.3.3",
+      "version": "5.4.0",
       "upstream": "github:DietrichGebert/ponytail",
       "license": "MIT",
       "homepage": "https://github.com/DietrichGebert/ponytail",
