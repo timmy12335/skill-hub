@@ -1,5 +1,8 @@
 # 外部 plugin／工具版本紀錄
 
+## 2027-01-01
+- `plugin:ponytail@ponytail` 5.3.3 → 5.4.0：使用者要求升級。新增 `/ponytail-task-to-pr`（會推分支、開 PR、在 GitHub 發 review，只能手動叫用）；webhook 預設不再送任務名稱；band import 變大但只讀寫本機。重新掃描 0/100 SAFE
+
 ## 2026-11-30
 - 新增三個選用組合包（domain，不在 starter），2026-11-30 用 SkillSpector 靜態掃描：
   - `plugin:ponytail@ponytail` 5.3.3，組合包 `ponytail`：0/100 SAFE

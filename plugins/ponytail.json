@@ -5,7 +5,7 @@
     {
       "id": "ponytail@ponytail",
       "group": "output-style",
-      "version": "5.3.3",
+      "version": "5.4.0",
       "upstream": "github:DietrichGebert/ponytail",
       "license": "MIT",
       "homepage": "https://github.com/DietrichGebert/ponytail",
@@ -18,7 +18,7 @@
         "cursor": "把 https://github.com/DietrichGebert/ponytail/blob/v{version}/AGENTS.md 複製到專案根目錄（Cursor 只吃規則檔，沒有指令）"
       },
       "overlaps": {
-        "superpowers@superpowers-marketplace": "code review、測試時機（ponytail 改完補小測試，superpowers 的 TDD 先寫測試）",
+        "superpowers@superpowers-marketplace": "code review、測試時機（ponytail 改完補小測試，superpowers 的 TDD 先寫測試）、開 PR 後的審查流程（/ponytail-task-to-pr 與 finishing-a-development-branch）",
         "pstack@cursor-plugins": "unslop、laziness-protocol 等「少寫一點」的原則"
       },
       "provides": [
@@ -26,11 +26,12 @@
         "ponytail-review",
         "ponytail-audit",
         "ponytail-debt",
+        "ponytail-task-to-pr",
         "ponytail-gain",
         "ponytail-help"
       ],
-      "warning": "常駐模式：SessionStart、SubagentStart、UserPromptSubmit 三個 hook 每個 session 都會注入規則（約 600 字）。和 caveman 都是改輸出風格，只開一個。要照 superpowers 做 TDD 的專案，用 /ponytail lite 或只用 review／audit。Claude Code 的 band（提示框上方的成本列）把每個任務的成本、token 寫到本機 ~/.config/ponytail/band/；plugin 設定裡的 webhookUrl 預設空白，填了才會把每個任務的資料（含任務名稱）送出去，團隊專案不要填。安全掃描（SkillSpector 靜態）0/100 SAFE（2026-11-30，v5.3.3）。",
-      "usage": "裝好就常駐；/ponytail lite｜full｜ultra｜off 切換強度，/ponytail band 隱藏成本列，/ponytail-review 審目前的 diff，/ponytail-audit 審整個 repo"
+      "warning": "常駐模式：SessionStart、SubagentStart、UserPromptSubmit 三個 hook 每個 session 都會注入規則（約 600 字）。和 caveman 都是改輸出風格，只開一個。要照 superpowers 做 TDD 的專案，用 /ponytail lite 或只用 review／audit。5.4.0 新增 /ponytail-task-to-pr：會建 worktree、推分支、開 PR、在 GitHub 發 review 與留言並 resolve，最多跑 10 輪；只在手動輸入指令時執行（disable-model-invocation），動手前會先問。Claude Code 的 band（提示框上方的成本列）把每個任務的成本、token 寫到本機 ~/.config/ponytail/band/；/ponytail band import 會讀你過去的 Claude Code session 紀錄，只寫在本機。plugin 設定裡的 webhookUrl 預設空白，填了才會把每個任務的資料送出去；5.4.0 起任務名稱預設不送（sendNames 預設改成 false），團隊專案不要填 webhook。安全掃描（SkillSpector 靜態）0/100 SAFE（2027-01-01，v5.4.0）。",
+      "usage": "裝好就常駐；/ponytail lite｜full｜ultra｜off 切換強度，/ponytail band 隱藏成本列，/ponytail-review 審目前的 diff，/ponytail-audit 審整個 repo，/ponytail-task-to-pr 從任務做到審完的 PR"
     }
   ]
 }
